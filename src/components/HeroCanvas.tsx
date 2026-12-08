@@ -1,4 +1,4 @@
-import { Float } from '@react-three/drei'
+import { Environment, Float, Lightformer } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import {
@@ -46,136 +46,198 @@ interface PointerTarget {
   y: number
 }
 
-function createOrbitPositions(
-  count: number,
-  minRadius: number,
-  maxRadius: number,
-  spreadY: number,
-  seedOffset: number,
-): Float32Array {
-  const positions = new Float32Array(count * 3)
-  for (let i = 0; i < count; i++) {
-    const h1 = Math.sin((i + 1 + seedOffset) * 12.9898) * 43758.5453
-    const h2 = Math.sin((i + 1 + seedOffset) * 78.233) * 43758.5453
-    const h3 = Math.sin((i + 1 + seedOffset) * 39.425) * 43758.5453
-    const r1 = h1 - Math.floor(h1)
-    const r2 = h2 - Math.floor(h2)
-    const r3 = h3 - Math.floor(h3)
+const waveVertexShader = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+  varying float vElevation;
 
-    const angle = r1 * Math.PI * 2
-    const radius = minRadius + r2 * (maxRadius - minRadius)
-    const y = (r3 - 0.5) * spreadY
-
-    positions[i * 3] = Math.cos(angle) * radius
-    positions[i * 3 + 1] = y
-    positions[i * 3 + 2] = Math.sin(angle) * radius
+  void main() {
+    vUv = uv;
+    vec3 pos = position;
+    float wave1 = sin(pos.x * 0.55 + uTime * 0.85) * cos(pos.y * 0.45 + uTime * 0.55) * 0.55;
+    float wave2 = sin(pos.x * 1.15 - uTime * 0.6) * 0.2;
+    pos.z += wave1 + wave2;
+    vElevation = wave1 + wave2;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
-  return positions
-}
+`
 
-function OrbitingParticles({
-  pointerRef,
-  isMobile,
-}: {
-  pointerRef: MutableRefObject<PointerTarget>
-  isMobile: boolean
-}) {
-  const primaryCloudRef = useRef<THREE.Points>(null)
-  const secondaryCloudRef = useRef<THREE.Points>(null)
+const waveFragmentShader = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+  varying float vElevation;
 
-  const primaryCount = isMobile ? 42 : 160
-  const secondaryCount = isMobile ? 28 : 110
+  void main() {
+    vec3 cCyan = vec3(0.08, 0.72, 0.96);
+    vec3 cViolet = vec3(0.58, 0.25, 0.96);
+    vec3 cRose = vec3(0.95, 0.28, 0.55);
 
-  const primaryPositions = useMemo(
-    () => createOrbitPositions(primaryCount, 2.35, 4.4, 1.8, 17),
-    [primaryCount],
+    float mixA = clamp(vUv.x + sin(uTime * 0.35) * 0.2, 0.0, 1.0);
+    float mixB = clamp((vElevation + 0.65) * 0.75, 0.0, 1.0);
+
+    vec3 color = mix(cCyan, cViolet, mixA);
+    color = mix(color, cRose, mixB * 0.65);
+
+    // Soft radial vignette fade
+    float dist = distance(vUv, vec2(0.5, 0.5));
+    float alpha = smoothstep(0.52, 0.14, dist) * 0.32;
+
+    gl_FragColor = vec4(color, alpha);
+  }
+`
+
+function AuroraShaderWave({ isMobile }: { isMobile: boolean }) {
+  const materialRef = useRef<THREE.ShaderMaterial>(null)
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+    }),
+    [],
   )
-  const secondaryPositions = useMemo(
-    () => createOrbitPositions(secondaryCount, 2.6, 4.9, 2.4, 93),
-    [secondaryCount],
-  )
 
-  useFrame((_, delta) => {
-    if (primaryCloudRef.current) {
-      primaryCloudRef.current.rotation.y += delta * 0.12
-      if (!isMobile) {
-        primaryCloudRef.current.rotation.x = THREE.MathUtils.lerp(
-          primaryCloudRef.current.rotation.x,
-          0.25 + pointerRef.current.y * 0.14,
-          0.04,
-        )
-      }
-    }
-
-    if (secondaryCloudRef.current) {
-      secondaryCloudRef.current.rotation.y -= delta * 0.08
-      if (!isMobile) {
-        secondaryCloudRef.current.rotation.z = THREE.MathUtils.lerp(
-          secondaryCloudRef.current.rotation.z,
-          -0.25 + pointerRef.current.x * 0.14,
-          0.04,
-        )
-      }
+  useFrame((state) => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime
     }
   })
 
   return (
-    <group>
-      <points ref={primaryCloudRef}>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[primaryPositions, 3]}
-          />
-        </bufferGeometry>
-        <pointsMaterial
-          color="#d4d4d8"
-          size={isMobile ? 0.045 : 0.036}
-          sizeAttenuation
-          transparent
-          opacity={0.6}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
+    <mesh
+      position={[0.6, -2.35, -1.6]}
+      rotation={[-Math.PI / 2.35, 0, -0.15]}
+    >
+      <planeGeometry
+        args={[18, 10, isMobile ? 28 : 64, isMobile ? 16 : 32]}
+      />
+      <shaderMaterial
+        ref={materialRef}
+        vertexShader={waveVertexShader}
+        fragmentShader={waveFragmentShader}
+        uniforms={uniforms}
+        transparent
+        wireframe
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </mesh>
+  )
+}
 
-      <points ref={secondaryCloudRef}>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[secondaryPositions, 3]}
-          />
-        </bufferGeometry>
-        <pointsMaterial
-          color="#818cf8"
-          size={isMobile ? 0.05 : 0.042}
-          sizeAttenuation
-          transparent
-          opacity={0.55}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
+interface ShardSpec {
+  position: [number, number, number]
+  scale: number
+  color: string
+  emissive: string
+  kind: 'capsule' | 'octahedron' | 'box'
+  speed: number
+}
+
+const DESKTOP_SHARDS: ShardSpec[] = [
+  {
+    position: [-2.1, 1.45, -0.8],
+    scale: 0.26,
+    color: '#38bdf8',
+    emissive: '#0284c7',
+    kind: 'capsule',
+    speed: 1.5,
+  },
+  {
+    position: [2.35, 1.55, -0.4],
+    scale: 0.28,
+    color: '#f43f5e',
+    emissive: '#e11d48',
+    kind: 'octahedron',
+    speed: 1.8,
+  },
+  {
+    position: [2.5, -1.2, 0.35],
+    scale: 0.22,
+    color: '#c084fc',
+    emissive: '#9333ea',
+    kind: 'box',
+    speed: 1.3,
+  },
+  {
+    position: [-1.55, -1.45, 0.4],
+    scale: 0.2,
+    color: '#fbbf24',
+    emissive: '#d97706',
+    kind: 'octahedron',
+    speed: 2.0,
+  },
+  {
+    position: [0.35, 2.1, -1.2],
+    scale: 0.18,
+    color: '#22d3ee',
+    emissive: '#0891b2',
+    kind: 'capsule',
+    speed: 1.4,
+  },
+  {
+    position: [-0.2, -1.85, -0.6],
+    scale: 0.22,
+    color: '#fb7185',
+    emissive: '#e11d48',
+    kind: 'box',
+    speed: 1.6,
+  },
+]
+
+const MOBILE_SHARDS: ShardSpec[] = DESKTOP_SHARDS.slice(0, 3)
+
+function FloatingShards({ isMobile }: { isMobile: boolean }) {
+  const shards = isMobile ? MOBILE_SHARDS : DESKTOP_SHARDS
+
+  return (
+    <group>
+      {shards.map((shard, index) => (
+        <Float
+          key={index}
+          speed={shard.speed}
+          rotationIntensity={1.4}
+          floatIntensity={1.1}
+          position={shard.position}
+        >
+          <mesh scale={shard.scale} rotation={[index * 0.7, index * 0.5, 0]}>
+            {shard.kind === 'capsule' && (
+              <capsuleGeometry args={[0.55, 1.15, 8, 16]} />
+            )}
+            {shard.kind === 'octahedron' && (
+              <octahedronGeometry args={[0.95, 0]} />
+            )}
+            {shard.kind === 'box' && <boxGeometry args={[1, 1, 1]} />}
+            <meshPhysicalMaterial
+              color={shard.color}
+              emissive={shard.emissive}
+              emissiveIntensity={0.45}
+              metalness={0.55}
+              roughness={0.12}
+              iridescence={1}
+              clearcoat={1}
+            />
+          </mesh>
+        </Float>
+      ))}
     </group>
   )
 }
 
-function InteractiveCore({
+function PrismaticSculpture({
   pointerRef,
   isMobile,
 }: {
   pointerRef: MutableRefObject<PointerTarget>
   isMobile: boolean
 }) {
-  const coreGroupRef = useRef<THREE.Group>(null)
-  const wireframeRef = useRef<THREE.Mesh>(null)
-  const ringOneRef = useRef<THREE.Mesh>(null)
-  const ringTwoRef = useRef<THREE.Mesh>(null)
+  const sculptureRef = useRef<THREE.Group>(null)
+  const knotRef = useRef<THREE.Mesh>(null)
+  const cursorLightRef = useRef<THREE.PointLight>(null)
 
   useFrame((state, delta) => {
     if (!isMobile) {
-      const targetCamX = pointerRef.current.x * 0.6
-      const targetCamY = pointerRef.current.y * 0.4
+      const targetCamX = pointerRef.current.x * 0.7
+      const targetCamY = pointerRef.current.y * 0.45
       state.camera.position.x = THREE.MathUtils.lerp(
         state.camera.position.x,
         targetCamX,
@@ -187,100 +249,92 @@ function InteractiveCore({
         0.045,
       )
       state.camera.lookAt(0, 0, 0)
-    }
 
-    if (coreGroupRef.current) {
-      coreGroupRef.current.rotation.y += delta * 0.1
-      if (!isMobile) {
-        coreGroupRef.current.rotation.x = THREE.MathUtils.lerp(
-          coreGroupRef.current.rotation.x,
-          pointerRef.current.y * 0.22,
-          0.05,
+      if (cursorLightRef.current) {
+        cursorLightRef.current.position.x = THREE.MathUtils.lerp(
+          cursorLightRef.current.position.x,
+          1.4 + pointerRef.current.x * 3.5,
+          0.08,
         )
-        coreGroupRef.current.rotation.z = THREE.MathUtils.lerp(
-          coreGroupRef.current.rotation.z,
-          -pointerRef.current.x * 0.18,
-          0.05,
+        cursorLightRef.current.position.y = THREE.MathUtils.lerp(
+          cursorLightRef.current.position.y,
+          pointerRef.current.y * 2.8,
+          0.08,
         )
       }
     }
 
-    if (wireframeRef.current) {
-      wireframeRef.current.rotation.y -= delta * 0.14
-      wireframeRef.current.rotation.x += delta * 0.06
+    if (sculptureRef.current && !isMobile) {
+      sculptureRef.current.rotation.x = THREE.MathUtils.lerp(
+        sculptureRef.current.rotation.x,
+        pointerRef.current.y * 0.35,
+        0.05,
+      )
+      sculptureRef.current.rotation.y = THREE.MathUtils.lerp(
+        sculptureRef.current.rotation.y,
+        pointerRef.current.x * 0.4,
+        0.05,
+      )
     }
 
-    if (ringOneRef.current) {
-      ringOneRef.current.rotation.z += delta * 0.22
-    }
-
-    if (ringTwoRef.current) {
-      ringTwoRef.current.rotation.z -= delta * 0.16
+    if (knotRef.current) {
+      knotRef.current.rotation.y += delta * 0.24
+      knotRef.current.rotation.x += delta * 0.1
     }
   })
 
-  const icosahedronDetail = isMobile ? 0 : 1
-  const ringSegments = isMobile ? 48 : 96
-
   return (
-    <group
-      position={isMobile ? [0, 0.35, -0.4] : [1.45, 0.05, 0]}
-      scale={isMobile ? 0.78 : 1}
-    >
-      <Float
-        speed={isMobile ? 1.0 : 1.4}
-        rotationIntensity={isMobile ? 0.18 : 0.3}
-        floatIntensity={isMobile ? 0.3 : 0.55}
+    <>
+      <pointLight
+        ref={cursorLightRef}
+        position={[1.5, 1.2, 3.2]}
+        intensity={4.5}
+        distance={10}
+        color="#38bdf8"
+      />
+
+      <group
+        position={isMobile ? [0, 0.45, -0.35] : [1.6, 0.1, 0]}
+        scale={isMobile ? 0.72 : 1}
       >
-        <group ref={coreGroupRef}>
-          <mesh>
-            <icosahedronGeometry args={[1.22, icosahedronDetail]} />
-            <meshStandardMaterial
-              color="#141418"
-              emissive="#1e1b4b"
-              emissiveIntensity={0.35}
-              roughness={0.3}
-              metalness={0.88}
-              flatShading
-            />
-          </mesh>
-
-          <mesh ref={wireframeRef} scale={1.22}>
-            <icosahedronGeometry args={[1.22, icosahedronDetail]} />
-            <meshStandardMaterial
-              color="#a1a1aa"
-              emissive="#818cf8"
-              emissiveIntensity={0.65}
-              wireframe
-              transparent
-              opacity={0.42}
-            />
-          </mesh>
-
-          <mesh ref={ringOneRef} rotation={[Math.PI / 2.6, 0.28, 0]}>
-            <torusGeometry args={[2.15, 0.012, 10, ringSegments]} />
-            <meshStandardMaterial
-              color="#e4e4e7"
-              emissive="#818cf8"
-              emissiveIntensity={0.95}
-            />
-          </mesh>
-
-          {!isMobile && (
-            <mesh ref={ringTwoRef} rotation={[-Math.PI / 3.2, -0.4, 0]}>
-              <torusGeometry args={[2.55, 0.01, 12, ringSegments]} />
-              <meshStandardMaterial
-                color="#71717a"
-                emissive="#6366f1"
-                emissiveIntensity={0.75}
+        <group ref={sculptureRef}>
+          <Float
+            speed={isMobile ? 1.2 : 1.6}
+            rotationIntensity={0.35}
+            floatIntensity={0.65}
+          >
+            {/* Sculpted Iridescent Liquid-Chrome TorusKnot */}
+            <mesh ref={knotRef}>
+              <torusKnotGeometry
+                args={[
+                  1.1,
+                  0.34,
+                  isMobile ? 100 : 220,
+                  isMobile ? 20 : 44,
+                  2,
+                  3,
+                ]}
+              />
+              <meshPhysicalMaterial
+                color="#e0e7ff"
+                metalness={0.28}
+                roughness={0.07}
+                iridescence={1}
+                iridescenceIOR={1.45}
+                iridescenceThicknessRange={[180, 620]}
+                clearcoat={1}
+                clearcoatRoughness={0.04}
+                envMapIntensity={1.9}
               />
             </mesh>
-          )}
-        </group>
+          </Float>
 
-        <OrbitingParticles pointerRef={pointerRef} isMobile={isMobile} />
-      </Float>
-    </group>
+          <FloatingShards isMobile={isMobile} />
+        </group>
+      </group>
+
+      <AuroraShaderWave isMobile={isMobile} />
+    </>
   )
 }
 
@@ -290,8 +344,7 @@ export function HeroCanvasFallback() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <div className="absolute top-1/2 right-[8%] h-72 w-72 -translate-y-1/2 rounded-full border border-white/10 bg-gradient-to-br from-indigo-500/12 via-zinc-900/60 to-zinc-800/20 blur-[1px] sm:h-80 sm:w-80" />
-      <div className="absolute top-1/2 right-[5%] hidden h-[25rem] w-[25rem] -translate-y-1/2 rounded-full border border-white/[0.06] sm:block" />
+      <div className="absolute top-1/2 right-[8%] h-80 w-80 -translate-y-1/2 rounded-full bg-gradient-to-tr from-sky-500/25 via-violet-500/25 to-rose-500/25 blur-3xl sm:h-[26rem] sm:w-[26rem]" />
     </div>
   )
 }
@@ -324,24 +377,60 @@ export function HeroCanvas() {
       <div className="h-full w-full">
         <Canvas
           dpr={isMobile ? [1, 1.25] : [1, 1.5]}
-          camera={{ position: [0, 0, 6.8], fov: 44 }}
+          camera={{ position: [0, 0, 6.6], fov: 44 }}
           gl={{
             antialias: true,
             alpha: true,
             powerPreference: 'high-performance',
           }}
         >
-          <ambientLight intensity={0.55} />
-          <pointLight position={[5, 4, 5]} intensity={2.6} color="#e4e4e7" />
-          <pointLight position={[-4, -3, 3]} intensity={2.0} color="#818cf8" />
+          <ambientLight intensity={0.4} />
+          <pointLight position={[5, 4, 4]} intensity={2.4} color="#38bdf8" />
+          <pointLight position={[-4, -2, 3]} intensity={2.4} color="#f43f5e" />
+
+          {/* Procedural studio light bars for glossy liquid-chrome reflections */}
+          <Environment resolution={isMobile ? 128 : 256}>
+            <group rotation={[-Math.PI / 4, 0, 0]}>
+              <Lightformer
+                form="rect"
+                intensity={4.5}
+                color="#38bdf8"
+                scale={[10, 2.5, 1]}
+                position={[0, 4, -4]}
+              />
+              <Lightformer
+                form="rect"
+                intensity={4.2}
+                color="#f43f5e"
+                scale={[8, 2.2, 1]}
+                position={[5, -2, 2]}
+                rotation={[0, -Math.PI / 2, 0]}
+              />
+              <Lightformer
+                form="rect"
+                intensity={3.6}
+                color="#a855f7"
+                scale={[8, 2.5, 1]}
+                position={[-5, 1, 1]}
+                rotation={[0, Math.PI / 2, 0]}
+              />
+              <Lightformer
+                form="ring"
+                intensity={2.2}
+                color="#fef08a"
+                scale={4}
+                position={[2, 5, 3]}
+              />
+            </group>
+          </Environment>
 
           <Suspense fallback={null}>
-            <InteractiveCore pointerRef={pointerRef} isMobile={isMobile} />
+            <PrismaticSculpture pointerRef={pointerRef} isMobile={isMobile} />
             {!isMobile && (
               <EffectComposer multisampling={0}>
                 <Bloom
-                  intensity={0.28}
-                  luminanceThreshold={0.85}
+                  intensity={0.4}
+                  luminanceThreshold={0.78}
                   luminanceSmoothing={0.35}
                   mipmapBlur
                 />

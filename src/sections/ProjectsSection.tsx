@@ -50,10 +50,10 @@ export function ProjectsSection() {
                 type="button"
                 aria-selected={isSelected}
                 onClick={() => setActiveCategory(category)}
-                className={`rounded-full border px-4 py-1.5 text-xs font-medium transition ${
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
                   isSelected
-                    ? 'border-zinc-200 bg-zinc-100 text-zinc-950'
-                    : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25 hover:text-white'
+                    ? 'border-transparent bg-gradient-to-r from-sky-400 via-violet-500 to-rose-500 text-white shadow-[0_0_24px_-6px_rgba(168,85,247,0.8)]'
+                    : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white'
                 }`}
               >
                 {category}

@@ -19,7 +19,7 @@ export function PageLoader({ onComplete }: PageLoaderProps) {
     }
 
     let frameId = 0
-    const durationMs = 500
+    const durationMs = 520
     const startTime = performance.now()
 
     const tick = (now: number) => {
@@ -34,7 +34,7 @@ export function PageLoader({ onComplete }: PageLoaderProps) {
         window.setTimeout(() => {
           setVisible(false)
           onComplete()
-        }, 100)
+        }, 110)
       }
     }
 
@@ -49,31 +49,33 @@ export function PageLoader({ onComplete }: PageLoaderProps) {
           role="status"
           aria-label="Loading portfolio"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.3, ease: 'easeOut' } }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#09090b] px-6"
+          exit={{ opacity: 0, transition: { duration: 0.35, ease: 'easeOut' } }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#060714] px-6"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.22 }}
             className="flex w-full max-w-xs flex-col items-center"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] font-mono text-sm font-medium text-white">
-              {content.meta.brandMark}
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-violet-500 to-rose-500 p-[2px] shadow-[0_0_40px_-6px_rgba(168,85,247,0.8)]">
+              <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#080b1a] font-mono text-base font-bold text-white">
+                {content.meta.brandMark}
+              </div>
             </div>
 
-            <p className="mt-4 font-heading text-xs font-medium tracking-[0.2em] text-zinc-400 uppercase">
+            <p className="mt-4 font-heading text-sm font-semibold tracking-wider text-white uppercase">
               {content.hero.name}
             </p>
 
-            <div className="mt-5 h-1 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-zinc-100 transition-[width] duration-75"
+                className="h-full rounded-full bg-gradient-to-r from-sky-400 via-violet-500 to-rose-500 transition-[width] duration-75"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
-            <span className="mt-2.5 font-mono text-xs text-zinc-400 tabular-nums">
+            <span className="mt-2.5 font-mono text-xs text-sky-300 tabular-nums">
               {progress}%
             </span>
           </motion.div>

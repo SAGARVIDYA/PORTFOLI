@@ -7,16 +7,16 @@ Interactive developer portfolio for **S. Vidya Sagar** (Full Stack Developer, Ch
 ## Tech Stack
 
 - **Core:** Vite 8, React 19, TypeScript
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`), Plus Jakarta Sans, DM Sans & JetBrains Mono
-- **3D Graphics:** Three.js, React Three Fiber, Drei, Postprocessing
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`), Bricolage Grotesque, Plus Jakarta Sans & JetBrains Mono
+- **3D Graphics:** Three.js, React Three Fiber, Drei (`Environment` + `Lightformer`), Postprocessing, custom GLSL shader wave
 - **Animation & Scroll:** GSAP (ScrollTrigger), Framer Motion, Lenis
 - **Icons & Linting:** Lucide React, Oxlint
 
 ## Features
 
 - **Single-File Content Architecture**: Edit all personal details, education, experience, projects, skills, and links in [`src/data/content.ts`](src/data/content.ts).
-- **Interactive 3D Hero Scene**: Lazy-loaded React Three Fiber canvas with a floating low-poly/wireframe icosahedron core, orbiting particles, subtle bloom, and pointer parallax—automatically simplified on mobile devices (no postprocessing pass and reduced particle count).
-- **Typographic About Section**: Photo-free layout with oversized typography, floating 3D-tilt glass stats card, and a lazy-loaded distorted 3D sphere (`MeshDistortMaterial`).
+- **Interactive 3D Hero Sculpture**: Lazy-loaded React Three Fiber scene with an iridescent liquid-chrome `torusKnotGeometry`, floating geometric shards, studio HDR `<Lightformer>` reflections, custom GLSL aurora wave, and dynamic cursor lighting—automatically simplified on mobile devices.
+- **Typographic About Section**: Photo-free Bento layout with oversized gradient typography, floating 3D-tilt glass stats card, and a lazy-loaded iridescent twisted sculpture.
 - **Motion & Accessibility**: GSAP letter-by-letter hero reveal, ScrollTrigger timeline animations, cycling typewriter subtitle, magnetic CTA buttons, Lenis smooth scroll, and full `prefers-reduced-motion` support.
 - **SEO & Performance Ready**: Open Graph & Twitter meta tags, JSON-LD `Person` schema, SVG monogram favicon, `og-image.png`, and code-split vendor/3D bundles.
 
