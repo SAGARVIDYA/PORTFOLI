@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Cpu, Layers, Sparkles, Terminal } from 'lucide-react'
 import { type ProjectItem } from '../data/content'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 interface ProjectCardProps {
   project: ProjectItem
@@ -35,6 +36,8 @@ const topThemeStyles: Record<
 }
 
 export function ProjectCard({ project, position, onSelect }: ProjectCardProps) {
+  const prefersReducedMotion = usePrefersReducedMotion()
+
   if (position === 'hidden') {
     return null
   }
@@ -43,38 +46,67 @@ export function ProjectCard({ project, position, onSelect }: ProjectCardProps) {
   const Icon = theme.Icon
   const isCenter = position === 'center'
 
-  const transformClass =
-    position === 'center'
-      ? 'z-20 scale-100 opacity-100 [transform:rotateY(0deg)_translateZ(20px)]'
-      : position === 'left'
-        ? 'z-10 hidden cursor-pointer opacity-80 hover:opacity-100 md:block [transform:perspective(1100px)_rotateY(16deg)_scale(0.88)]'
-        : 'z-10 hidden cursor-pointer opacity-80 hover:opacity-100 md:block [transform:perspective(1100px)_rotateY(-16deg)_scale(0.88)]'
-
   return (
     <motion.article
       layout
       onClick={isCenter ? undefined : onSelect}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className={`w-full max-w-[330px] overflow-hidden rounded-3xl border border-[#d4a23f]/35 bg-[#120408] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.95)] transition-all duration-300 ${transformClass}`}
+      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+      animate={{
+        opacity: isCenter ? 1 : 0.8,
+        scale: isCenter ? 1 : 0.88,
+        y: isCenter ? 0 : 8,
+        rotateY: isCenter ? 0 : position === 'left' ? 16 : -16,
+      }}
+      whileHover={
+        prefersReducedMotion
+          ? undefined
+          : isCenter
+            ? { y: -8, scale: 1.02 }
+            : { opacity: 1, scale: 0.92 }
+      }
+      transition={{
+        type: 'spring',
+        stiffness: 220,
+        damping: 22,
+      }}
+      style={{ transformStyle: 'preserve-3d' }}
+      className={`glow-card w-full max-w-[330px] overflow-hidden rounded-3xl border bg-[#120408] ${
+        isCenter
+          ? 'glow-active-project z-20 border-[#f3d57a]/65'
+          : 'z-10 hidden cursor-pointer border-[#d4a23f]/30 md:block'
+      }`}
     >
-      {/* Top gradient graphic panel (matches Image 3!) */}
+      {/* Top gradient graphic panel */}
       <div
         className={`relative h-44 overflow-hidden bg-gradient-to-br p-5 ${theme.gradient}`}
       >
-        <div
+        <motion.div
+          animate={
+            prefersReducedMotion || !isCenter
+              ? undefined
+              : { x: [0, 6, 0], y: [0, -3, 0] }
+          }
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
           className={`h-14 w-24 rounded-xl backdrop-blur-sm ${theme.accentPill}`}
         />
 
         {/* Animated 3D floating icon circle */}
         <motion.div
-          animate={isCenter ? { y: [0, -6, 0], rotateY: [0, 12, 0] } : undefined}
-          transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute right-6 bottom-5 flex h-16 w-16 items-center justify-center rounded-full bg-white/25 shadow-[0_12px_28px_rgba(0,0,0,0.28)] backdrop-blur-md"
+          animate={
+            prefersReducedMotion || !isCenter
+              ? undefined
+              : { y: [0, -7, 0], rotateY: [0, 360] }
+          }
+          transition={{
+            y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
+            rotateY: { duration: 8, repeat: Infinity, ease: 'linear' },
+          }}
+          className="absolute right-6 bottom-5 flex h-16 w-16 items-center justify-center rounded-full bg-white/30 shadow-[0_12px_30px_rgba(0,0,0,0.3)] backdrop-blur-md [transform-style:preserve-3d]"
         >
           <Icon className="h-7 w-7 text-[#16080b]" />
         </motion.div>
 
-        <span className="absolute top-4 right-4 rounded-full bg-black/30 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+        <span className="absolute top-4 right-4 rounded-full bg-black/35 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
           {project.year}
         </span>
       </div>

@@ -1,5 +1,12 @@
 import gsap from 'gsap'
-import { ArrowRight, CheckCircle2, Cpu, Download, Wrench } from 'lucide-react'
+import {
+  ArrowRight,
+  CheckCircle2,
+  Cpu,
+  Download,
+  Footprints,
+  Lightbulb,
+} from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { MagneticButton } from '../components/MagneticButton'
 import { content, type ActionPhase } from '../data/content'
@@ -20,21 +27,27 @@ function CanvasPlaceholder() {
 
 const phaseLabels: Record<
   ActionPhase,
-  { text: string; badgeClass: string; Icon: typeof Wrench }
+  { text: string; badgeClass: string; Icon: typeof Cpu }
 > = {
-  analyzing: {
-    text: '01 · Analyzing problem',
-    badgeClass: 'border-[#e11d48]/50 bg-[#881337]/80 text-[#fecdd3]',
-    Icon: Wrench,
+  walking: {
+    text: '01 · Walking & thinking',
+    badgeClass: 'border-[#e11d48]/50 bg-[#881337]/85 text-[#fecdd3]',
+    Icon: Footprints,
   },
-  building: {
-    text: '02 · Engineering solution',
-    badgeClass: 'border-[#f59e0b]/50 bg-[#451a03]/80 text-[#fde68a]',
+  sitting: {
+    text: '02 · Sitting at workstation',
+    badgeClass: 'border-[#f59e0b]/50 bg-[#451a03]/85 text-[#fde68a]',
+    Icon: Lightbulb,
+  },
+  coding: {
+    text: '03 · Coding the solution',
+    badgeClass: 'border-[#d4a23f]/60 bg-[#2a1506]/85 text-[#fde68a]',
     Icon: Cpu,
   },
   achieved: {
-    text: '03 · 200 OK achieved!',
-    badgeClass: 'border-[#f3d57a]/70 bg-[#2a1a06]/90 text-[#f3d57a]',
+    text: '04 · 200 OK achieved!',
+    badgeClass:
+      'border-[#f3d57a]/80 bg-[#2b1a04]/90 text-[#f3d57a] shadow-[0_0_24px_-4px_rgba(243,213,122,0.75)]',
     Icon: CheckCircle2,
   },
 }
@@ -42,7 +55,7 @@ const phaseLabels: Record<
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const prefersReducedMotion = usePrefersReducedMotion()
-  const [phase, setPhase] = useState<ActionPhase>('analyzing')
+  const [phase, setPhase] = useState<ActionPhase>('walking')
 
   const firstChars = useMemo(() => Array.from(content.hero.firstName), [])
   const lastChars = useMemo(() => Array.from(content.hero.lastName), [])
@@ -98,20 +111,19 @@ export function HeroSection() {
       ref={sectionRef}
       className="relative -mt-16 flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-8"
     >
-      {/* Full-bleed lazy-loaded 3D Developer Problem -> Solution -> Achieved Canvas */}
+      {/* Full-bleed lazy-loaded 3D Anime Coding Room Canvas */}
       <div className="absolute inset-0 z-0">
         <Suspense fallback={<CanvasPlaceholder />}>
           <LazyHeroCanvas onPhaseChange={setPhase} />
         </Suspense>
       </div>
 
-      {/* Warm vignette for crisp editorial typography legibility */}
+      {/* Left readability vignette leaving right 3D room crystal clear */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#0a0406]/95 via-[#0a0406]/55 to-transparent"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#0a0406]/95 via-[#0a0406]/50 to-transparent"
       />
 
-      {/* Foreground Content + Floating Cards */}
       <div className="pointer-events-none relative z-20 mx-auto my-auto grid w-full max-w-6xl items-center gap-10 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-6">
           <div
@@ -196,18 +208,16 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Right side floating 3D HUD badges framed around the 3D animated character */}
-        <div className="relative hidden min-h-[420px] lg:col-span-6 lg:block">
-          {/* Live 3D Story Phase Indicator */}
+        {/* Outer edge HUD badges leaving the 3D anime room & character unobstructed */}
+        <div className="relative hidden min-h-[440px] lg:col-span-6 lg:block">
           <div
-            className={`pointer-events-auto absolute top-4 right-2 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium backdrop-blur-md transition-colors duration-300 ${activePhase.badgeClass}`}
+            className={`pointer-events-auto absolute -top-2 right-0 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-[11px] font-semibold backdrop-blur-md transition-all duration-300 ${activePhase.badgeClass}`}
           >
             <PhaseIcon className="h-3.5 w-3.5" />
             <span>{activePhase.text}</span>
           </div>
 
-          {/* Floating card 1: API · 200 OK */}
-          <div className="card-crimson pointer-events-auto absolute top-24 left-0 w-48 -rotate-3 rounded-xl px-4 py-3 backdrop-blur-md transition-transform duration-300 hover:rotate-0">
+          <div className="card-crimson glow-card pointer-events-auto absolute top-14 -left-4 w-44 -rotate-3 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
             <p className="font-mono text-xs font-bold text-white">
               {content.hero.floatingCards[0]?.title}
             </p>
@@ -216,8 +226,7 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* Floating card 2: <UI /> shipped */}
-          <div className="card-oxblood pointer-events-auto absolute top-1/2 -right-2 w-48 rotate-3 rounded-xl px-4 py-3 backdrop-blur-md transition-transform duration-300 hover:rotate-0">
+          <div className="card-oxblood glow-card pointer-events-auto absolute right-0 -bottom-4 w-44 rotate-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
             <p className="font-mono text-xs font-bold text-[#f3d57a]">
               {content.hero.floatingCards[1]?.title}
             </p>
@@ -226,8 +235,7 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* Floating card 3: Chennai · IN */}
-          <div className="card-oxblood pointer-events-auto absolute bottom-4 left-4 w-48 -rotate-2 rounded-xl px-4 py-3 backdrop-blur-md transition-transform duration-300 hover:rotate-0">
+          <div className="card-oxblood glow-card pointer-events-auto absolute -bottom-4 left-2 w-44 -rotate-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
             <p className="font-mono text-xs font-bold text-[#f3d57a]">
               {content.hero.floatingCards[2]?.title}
             </p>
@@ -238,7 +246,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Bottom Tech Strip (matches Image 1!) */}
+      {/* Bottom Tech Strip */}
       <div className="relative z-20 mx-auto mt-10 w-full max-w-6xl border-t border-[#d4a23f]/15 px-5 pt-5 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-[#d4a23f]/85">
           {content.hero.techStrip.map((tech) => (

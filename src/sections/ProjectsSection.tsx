@@ -1,17 +1,31 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Code2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ProjectCard } from '../components/ProjectCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { content } from '../data/content'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 export function ProjectsSection() {
   const projects = content.projects.items
+  const prefersReducedMotion = usePrefersReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
+  const [isPaused, setIsPaused] = useState(false)
 
   const total = projects.length
   const activeProject = projects[activeIndex]
+
+  // Gentle auto-advance across the 3D carousel (pauses on hover, modal, or reduced motion)
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || modalOpen) {
+      return
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % total)
+    }, 4800)
+    return () => window.clearInterval(timer)
+  }, [isPaused, modalOpen, prefersReducedMotion, total])
 
   const getPosition = (
     idx: number,
@@ -59,7 +73,7 @@ export function ProjectsSection() {
             type="button"
             aria-label="Previous project"
             onClick={handlePrev}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#14060a] text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#1f0910]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#14060a] text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#1f0910] hover:shadow-[0_0_20px_-4px_rgba(243,213,122,0.5)]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -67,21 +81,35 @@ export function ProjectsSection() {
             type="button"
             aria-label="Next project"
             onClick={handleNext}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#14060a] text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#1f0910]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#14060a] text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#1f0910] hover:shadow-[0_0_20px_-4px_rgba(243,213,122,0.5)]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* 3D Perspective Showcase Stage (matches Image 3!) */}
-      <div className="relative mt-14 pb-8">
+      {/* 3D Perspective Showcase Stage */}
+      <motion.div
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="relative mt-14 pb-8"
+      >
+        {/* Warm radial spotlight behind active project */}
         <div
           aria-hidden="true"
-          className="bg-perspective-floor pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-75 [mask-image:radial-gradient(ellipse_70%_80%_at_50%_100%,#000_30%,transparent_100%)]"
+          className="pointer-events-none absolute top-1/2 left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e11d48]/25 blur-[110px]"
         />
 
-        <div className="relative z-10 flex items-center justify-center gap-4 lg:gap-8">
+        <div
+          aria-hidden="true"
+          className="bg-perspective-floor pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-80 [mask-image:radial-gradient(ellipse_70%_80%_at_50%_100%,#000_30%,transparent_100%)]"
+        />
+
+        <div className="relative z-10 flex items-center justify-center gap-4 [perspective:1200px] lg:gap-8">
           {orderedIndices.map((idx) => (
             <ProjectCard
               key={projects[idx].id}
@@ -102,14 +130,14 @@ export function ProjectsSection() {
               onClick={() => setActiveIndex(idx)}
               className={`h-2 rounded-full transition-all ${
                 idx === activeIndex
-                  ? 'w-7 bg-gradient-to-r from-[#f3d57a] to-[#e11d48]'
+                  ? 'w-7 bg-gradient-to-r from-[#f3d57a] to-[#e11d48] shadow-[0_0_12px_rgba(243,213,122,0.7)]'
                   : 'w-2 bg-[#d4a23f]/30 hover:bg-[#d4a23f]/60'
               }`}
             />
           ))}
         </div>
 
-        {/* Centered CTA pair matching Image 3 */}
+        {/* Centered CTA pair */}
         <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3.5">
           <button
             type="button"
@@ -124,14 +152,14 @@ export function ProjectsSection() {
               href={activeProject.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-[#d4a23f]/45 bg-[#120408] px-6 py-3 text-sm font-semibold text-[#f5ece6] transition hover:border-[#f3d57a] hover:bg-[#1d080e]"
+              className="glow-card inline-flex items-center gap-2 rounded-full border border-[#d4a23f]/45 bg-[#120408] px-6 py-3 text-sm font-semibold text-[#f5ece6] transition hover:border-[#f3d57a] hover:bg-[#1d080e]"
             >
               <Code2 className="h-4 w-4 text-[#f3d57a]" />
               {content.projects.repoActionLabel}
             </a>
           )}
         </div>
-      </div>
+      </motion.div>
 
       {/* Case Study Drawer / Modal */}
       <AnimatePresence>
@@ -148,7 +176,7 @@ export function ProjectsSection() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.97 }}
               onClick={(event) => event.stopPropagation()}
-              className="card-oxblood relative w-full max-w-xl rounded-3xl p-6 sm:p-8"
+              className="card-oxblood glow-active-project relative w-full max-w-xl rounded-3xl p-6 sm:p-8"
             >
               <button
                 type="button"

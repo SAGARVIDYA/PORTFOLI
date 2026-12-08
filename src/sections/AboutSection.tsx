@@ -7,32 +7,40 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 const statIcons = [GraduationCap, Briefcase, Layers, MapPin]
 
 /**
- * 3D isometric stacked AI / UI / API card sculpture (inspired by mockup #2)
+ * 3D isometric stacked AI / UI / API card sculpture with glowing hover transitions
  */
 function StackedLayers3D() {
   const prefersReducedMotion = usePrefersReducedMotion()
 
   return (
     <div className="relative flex h-64 items-center justify-center [perspective:1000px] sm:h-72">
-      {/* Tilted elliptical gold-crimson ring */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute h-36 w-72 rotate-[-14deg] rounded-[100%] border border-[#d4a23f]/50 shadow-[0_0_30px_-8px_rgba(225,29,72,0.55)]"
-      />
-
       <motion.div
-        animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
+        aria-hidden="true"
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : { rotate: [-14, -10, -14], scale: [1, 1.04, 1] }
+        }
         transition={
           prefersReducedMotion
             ? undefined
-            : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }
+            : { duration: 5, repeat: Infinity, ease: 'easeInOut' }
+        }
+        className="pointer-events-none absolute h-36 w-72 rounded-[100%] border border-[#d4a23f]/60 shadow-[0_0_38px_-6px_rgba(243,213,122,0.55)]"
+      />
+
+      <motion.div
+        animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
+        transition={
+          prefersReducedMotion
+            ? undefined
+            : { duration: 4.4, repeat: Infinity, ease: 'easeInOut' }
         }
         className="relative h-48 w-64 [transform-style:preserve-3d]"
       >
-        {/* Bottom layer: API (Crimson) */}
         <motion.div
-          whileHover={prefersReducedMotion ? undefined : { translateZ: 28, y: 12 }}
-          className="card-crimson absolute inset-x-0 bottom-0 h-28 rounded-2xl p-4 [transform:rotateX(56deg)_rotateZ(-24deg)_translateZ(-24px)]"
+          whileHover={prefersReducedMotion ? undefined : { translateZ: 32, y: 12 }}
+          className="card-crimson glow-card absolute inset-x-0 bottom-0 h-28 rounded-2xl p-4 [transform:rotateX(56deg)_rotateZ(-24deg)_translateZ(-24px)]"
         >
           <span className="font-mono text-xs font-bold text-rose-100">API</span>
           <div className="mt-2 space-y-1.5 opacity-60">
@@ -41,10 +49,9 @@ function StackedLayers3D() {
           </div>
         </motion.div>
 
-        {/* Middle layer: UI (Oxblood Dark) */}
         <motion.div
-          whileHover={prefersReducedMotion ? undefined : { translateZ: 36 }}
-          className="card-oxblood absolute inset-x-0 bottom-7 h-28 rounded-2xl p-4 [transform:rotateX(56deg)_rotateZ(-24deg)_translateZ(10px)]"
+          whileHover={prefersReducedMotion ? undefined : { translateZ: 40 }}
+          className="card-oxblood glow-card absolute inset-x-0 bottom-7 h-28 rounded-2xl p-4 [transform:rotateX(56deg)_rotateZ(-24deg)_translateZ(10px)]"
         >
           <span className="font-mono text-xs font-bold text-[#f3d57a]">UI</span>
           <div className="mt-2 grid grid-cols-3 gap-2 opacity-75">
@@ -53,10 +60,9 @@ function StackedLayers3D() {
           </div>
         </motion.div>
 
-        {/* Top layer: AI (Metallic Gold) */}
         <motion.div
-          whileHover={prefersReducedMotion ? undefined : { translateZ: 48, y: -10 }}
-          className="btn-gold absolute inset-x-0 bottom-14 h-28 rounded-2xl p-4 [transform:rotateX(56deg)_rotateZ(-24deg)_translateZ(44px)]"
+          whileHover={prefersReducedMotion ? undefined : { translateZ: 54, y: -12 }}
+          className="btn-gold glow-card absolute inset-x-0 bottom-14 h-28 rounded-2xl p-4 [transform:rotateX(56deg)_rotateZ(-24deg)_translateZ(44px)]"
         >
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs font-extrabold text-[#16080b]">
@@ -80,11 +86,11 @@ function FloatingGlassStatsCard() {
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
 
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [8, -8]), {
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [9, -9]), {
     stiffness: 180,
     damping: 20,
   })
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-10, 10]), {
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-11, 11]), {
     stiffness: 180,
     damping: 20,
   })
@@ -106,6 +112,10 @@ function FloatingGlassStatsCard() {
   return (
     <div className="[perspective:1100px]">
       <motion.div
+        initial={{ opacity: 0, y: 28, rotateX: 12, scale: 0.96 }}
+        whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         style={
@@ -113,10 +123,10 @@ function FloatingGlassStatsCard() {
             ? undefined
             : { rotateX, rotateY, transformStyle: 'preserve-3d' }
         }
-        className="card-oxblood relative overflow-hidden rounded-3xl p-6 sm:p-7"
+        className="card-oxblood glow-card relative overflow-hidden rounded-3xl p-5 sm:p-6"
       >
         <div className="flex items-center justify-between gap-4 border-b border-[#d4a23f]/20 pb-4">
-          <div>
+          <div className="min-w-0">
             <span className="font-mono text-[11px] tracking-[0.2em] text-[#d4a23f] uppercase">
               {content.about.cardSubtitle}
             </span>
@@ -124,18 +134,25 @@ function FloatingGlassStatsCard() {
               {content.about.cardTitle}
             </h3>
           </div>
-          <span className="h-2.5 w-2.5 rounded-full bg-[#f3d57a] shadow-[0_0_12px_rgba(243,213,122,0.9)]" />
+          <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-[#f3d57a] shadow-[0_0_14px_rgba(243,213,122,0.95)]" />
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3.5">
+        <div className="mt-5 grid grid-cols-2 gap-3">
           {content.about.quickStats.map((stat, index) => {
             const Icon = statIcons[index % statIcons.length]
             const isCrimson = index % 2 === 1
 
             return (
-              <div
+              <motion.div
                 key={stat.value}
-                className={`rounded-2xl p-4 transition hover:-translate-y-0.5 ${
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.45, delay: 0.12 + index * 0.08 }}
+                whileHover={
+                  prefersReducedMotion ? undefined : { y: -4, scale: 1.02 }
+                }
+                className={`glow-card min-w-0 rounded-2xl p-3.5 sm:p-4 ${
                   isCrimson ? 'card-crimson' : 'card-oxblood'
                 }`}
               >
@@ -144,11 +161,13 @@ function FloatingGlassStatsCard() {
                     isCrimson ? 'text-[#f3d57a]' : 'text-[#d4a23f]'
                   }`}
                 />
-                <div className="font-serif-display mt-3 text-xl font-bold text-white sm:text-2xl">
+                <div className="font-serif-display mt-2.5 truncate text-lg font-bold text-white sm:text-xl">
                   {stat.value}
                 </div>
-                <div className="mt-0.5 text-xs text-[#e5d5cf]">{stat.label}</div>
-              </div>
+                <div className="mt-0.5 truncate text-[11px] text-[#e5d5cf] sm:text-xs">
+                  {stat.label}
+                </div>
+              </motion.div>
             )
           })}
         </div>
@@ -158,6 +177,8 @@ function FloatingGlassStatsCard() {
 }
 
 export function AboutSection() {
+  const prefersReducedMotion = usePrefersReducedMotion()
+
   return (
     <section
       id="about"
@@ -165,11 +186,11 @@ export function AboutSection() {
     >
       <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <motion.div
-          initial={{ opacity: 0, y: 22 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         >
           <span className="font-mono text-[11px] font-medium tracking-[0.24em] text-[#d4a23f] uppercase">
             {content.about.eyebrow}
@@ -185,9 +206,20 @@ export function AboutSection() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {content.about.education.map((edu, idx) => (
-              <div
+              <motion.div
                 key={edu.degree}
-                className={`rounded-2xl p-5 transition hover:-translate-y-0.5 ${
+                initial={{ opacity: 0, y: 24, rotateX: 10 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: 0.55,
+                  delay: 0.1 + idx * 0.12,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={
+                  prefersReducedMotion ? undefined : { y: -6, scale: 1.02 }
+                }
+                className={`glow-card rounded-2xl p-5 ${
                   idx === 0 ? 'card-oxblood' : 'card-crimson'
                 }`}
               >
@@ -203,21 +235,15 @@ export function AboutSection() {
                   {edu.degree}
                 </p>
                 <p className="mt-1 text-xs text-[#e5d5cf]">{edu.institution}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="flex flex-col gap-6 lg:col-span-5"
-        >
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
           <StackedLayers3D />
           <FloatingGlassStatsCard />
-        </motion.div>
+        </div>
       </div>
     </section>
   )

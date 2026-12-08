@@ -64,7 +64,7 @@ export function SkillsSection() {
                   ? undefined
                   : { rotateX: 8, rotateY: -8, y: -6, scale: 1.02 }
               }
-              className={`group relative overflow-hidden rounded-2xl p-5 [transform-style:preserve-3d] transition-shadow duration-300 ${
+              className={`glow-card group relative overflow-hidden rounded-2xl p-5 [transform-style:preserve-3d] ${
                 isCrimson ? 'card-crimson' : 'card-oxblood'
               }`}
             >

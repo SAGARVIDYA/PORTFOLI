@@ -1,6 +1,6 @@
 export type AccentTone = 'gold' | 'crimson'
 
-export type ActionPhase = 'analyzing' | 'building' | 'achieved'
+export type ActionPhase = 'walking' | 'sitting' | 'coding' | 'achieved'
 
 export type SocialIconKey = 'github' | 'linkedin' | 'mail' | 'globe'
 

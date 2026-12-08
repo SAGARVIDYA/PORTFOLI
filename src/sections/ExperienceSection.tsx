@@ -56,7 +56,7 @@ export function ExperienceSection() {
             <article
               key={item.id}
               data-exp-item
-              className={`relative rounded-2xl p-6 transition hover:-translate-y-0.5 sm:p-7 ${
+              className={`glow-card relative rounded-2xl p-6 transition hover:-translate-y-1 sm:p-7 ${
                 isGold ? 'card-oxblood' : 'card-crimson'
               }`}
             >
