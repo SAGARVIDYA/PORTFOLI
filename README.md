@@ -1,6 +1,16 @@
 # S. Vidya Sagar — Developer Portfolio
 
-Interactive developer portfolio built with **Vite**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Three.js / React Three Fiber**, **GSAP**, **Framer Motion**, and **Lenis**.
+Interactive developer portfolio for **S. Vidya Sagar** (Full Stack Developer & AI Voice Engineer, Chennai, India).
+
+**Live URL:** `[Add your deployed Vercel URL here, e.g. https://portfolio-sagarvidya.vercel.app]`
+
+## Tech Stack
+
+- **Core:** Vite 8, React 19, TypeScript
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`), Space Grotesk + Inter
+- **3D Graphics:** Three.js, React Three Fiber, Drei, Postprocessing
+- **Animation & Scroll:** GSAP (ScrollTrigger), Framer Motion, Lenis
+- **Icons & Linting:** Lucide React, Oxlint
 
 ## Features
 
