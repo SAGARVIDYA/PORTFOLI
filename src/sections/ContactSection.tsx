@@ -1,28 +1,21 @@
 import { motion } from 'framer-motion'
 import {
+  ArrowRight,
   ArrowUpRight,
-  AtSign,
   Briefcase,
   Check,
-  Clock,
   Code2,
   Copy,
-  Globe,
   Mail,
-  MapPin,
-  Send,
 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { SectionHeader } from '../components/SectionHeader'
-import { SpotlightCard } from '../components/SpotlightCard'
 import { content, type SocialIconKey } from '../data/content'
 
 const socialIconMap: Record<SocialIconKey, typeof Code2> = {
   github: Code2,
   linkedin: Briefcase,
-  twitter: AtSign,
   mail: Mail,
-  globe: Globe,
+  globe: ArrowUpRight,
 }
 
 export function ContactSection() {
@@ -60,200 +53,141 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
+      className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-8 pb-24 sm:px-6 lg:px-8 lg:pb-28"
     >
-      <SectionHeader
-        eyebrow={content.contact.eyebrow}
-        heading={content.contact.heading}
-        subheading={content.contact.subheading}
-      />
+      {/* Crimson-to-Oxblood Gold-Bordered Contact Banner (matches Image 4!) */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.55 }}
+        className="relative overflow-hidden rounded-3xl border border-[#d4a23f]/45 bg-gradient-to-r from-[#9f1239] via-[#3a0714] to-[#0e0407] p-7 shadow-[0_32px_80px_-24px_rgba(190,18,60,0.45)] sm:p-10 lg:p-12"
+      >
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <span className="font-mono text-[11px] font-medium tracking-[0.24em] text-[#f3d57a] uppercase">
+              {content.contact.eyebrow}
+            </span>
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-12">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5 }}
-          className="lg:col-span-5"
-        >
-          <SpotlightCard
-            spotlightColor="rgba(56, 189, 248, 0.18)"
-            className="h-full"
-          >
-            <div className="flex h-full flex-col justify-between gap-8 p-6 sm:p-8">
-              <div className="space-y-6">
-                <div>
-                  <span className="font-mono text-xs tracking-[0.18em] text-sky-300 uppercase">
-                    Direct Email
-                  </span>
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3">
-                    <a
-                      href={`mailto:${content.contact.email}`}
-                      className="font-heading text-sm font-semibold text-white transition hover:text-sky-300 sm:text-base"
-                    >
-                      {content.contact.email}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-400/12 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-400/20"
-                    >
-                      {copied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          {content.contact.copiedEmailLabel}
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          {content.contact.copyEmailLabel}
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
+            <h2 className="font-serif-display mt-3 text-4xl leading-[1.05] font-extrabold text-white sm:text-5xl">
+              {content.contact.heading}
+            </h2>
 
-                <div className="space-y-3 text-sm text-slate-300">
-                  <div className="flex items-center gap-2.5">
-                    <MapPin className="h-4 w-4 text-rose-400" />
-                    <span>{content.contact.location}</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Clock className="h-4 w-4 text-sky-400" />
-                    <span>{content.contact.responseTime}</span>
-                  </div>
-                </div>
-              </div>
+            <p className="mt-4 text-sm text-[#f3e3dd]">
+              <a
+                href={`mailto:${content.contact.email}`}
+                className="underline decoration-[#f3d57a]/50 underline-offset-4 transition hover:text-[#f3d57a]"
+              >
+                {content.contact.email}
+              </a>{' '}
+              · {content.contact.location}
+            </p>
 
-              <div className="border-t border-white/10 pt-6">
-                <span className="font-mono text-xs tracking-[0.18em] text-slate-400 uppercase">
-                  Connect
-                </span>
-                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {content.contact.socials.map((social) => {
-                    const Icon = socialIconMap[social.icon]
-                    return (
-                      <a
-                        key={social.label}
-                        href={social.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group flex items-center justify-between rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-xs font-medium transition hover:border-violet-400/50 hover:bg-violet-500/12"
-                      >
-                        <span className="flex items-center gap-2 text-white">
-                          <Icon className="h-4 w-4 text-sky-300" />
-                          {social.label}
-                        </span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-slate-400 transition group-hover:text-white" />
-                      </a>
-                    )
-                  })}
-                </div>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#f3d57a]/45 bg-black/30 px-3.5 py-1.5 text-xs font-semibold text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-black/50"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    {content.contact.copiedEmailLabel}
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    {content.contact.copyEmailLabel}
+                  </>
+                )}
+              </button>
+
+              {content.contact.socials.map((social) => {
+                const Icon = socialIconMap[social.icon]
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3.5 py-1.5 text-xs font-medium text-white transition hover:border-[#f3d57a]/60 hover:text-[#f3d57a]"
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {social.label}
+                  </a>
+                )
+              })}
             </div>
-          </SpotlightCard>
-        </motion.div>
+          </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5, delay: 0.08 }}
-          className="lg:col-span-7"
-        >
-          <SpotlightCard
-            spotlightColor="rgba(168, 85, 247, 0.18)"
-            className="h-full p-6 sm:p-8"
-          >
+          <div className="lg:col-span-7">
             {submitted ? (
-              <div className="flex h-full min-h-[300px] flex-col items-start justify-center">
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-300">
-                  <Check className="h-6 w-6" />
+              <div className="rounded-2xl border border-[#f3d57a]/40 bg-[#120408]/90 p-6 sm:p-8">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f3d57a] text-[#16080b]">
+                  <Check className="h-5 w-5" />
                 </div>
-                <h3 className="mt-5 font-heading text-2xl font-bold text-white">
+                <h3 className="font-serif-display mt-4 text-2xl font-bold text-white">
                   {content.contact.form.successTitle}
                 </h3>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">
+                <p className="mt-2 text-sm text-[#e4d3cd]">
                   {content.contact.form.successMessage}
                 </p>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="mt-6 rounded-full border border-white/20 bg-white/[0.06] px-5 py-2 text-xs font-semibold text-white transition hover:border-sky-400/50 hover:bg-white/[0.12]"
+                  className="mt-5 rounded-full border border-[#d4a23f]/50 px-5 py-2 text-xs font-semibold text-[#f3d57a] transition hover:bg-[#d4a23f]/15"
                 >
                   {content.contact.form.resetLabel}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="block text-xs font-semibold text-slate-200"
-                    >
-                      {content.contact.form.nameLabel}
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      placeholder={content.contact.form.namePlaceholder}
-                      className="mt-2 w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-slate-500 transition outline-none focus:border-sky-400/70 focus:ring-2 focus:ring-sky-400/20"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="block text-xs font-semibold text-slate-200"
-                    >
-                      {content.contact.form.emailLabel}
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      placeholder={content.contact.form.emailPlaceholder}
-                      className="mt-2 w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-slate-500 transition outline-none focus:border-violet-400/70 focus:ring-2 focus:ring-violet-400/20"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="block text-xs font-semibold text-slate-200"
-                  >
-                    {content.contact.form.messageLabel}
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    rows={5}
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <input
+                    id="contact-name"
+                    aria-label="Your name"
+                    type="text"
                     required
-                    value={message}
-                    onChange={(event) => setMessage(event.target.value)}
-                    placeholder={content.contact.form.messagePlaceholder}
-                    className="mt-2 w-full resize-none rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-slate-500 transition outline-none focus:border-rose-400/70 focus:ring-2 focus:ring-rose-400/20"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder={content.contact.form.namePlaceholder}
+                    className="w-full rounded-xl border border-[#d4a23f]/25 bg-[#0c0406]/80 px-4 py-3 text-sm text-white placeholder-[#9e8a84] transition outline-none focus:border-[#f3d57a] focus:ring-2 focus:ring-[#f3d57a]/20"
+                  />
+                  <input
+                    id="contact-email"
+                    aria-label="Your email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder={content.contact.form.emailPlaceholder}
+                    className="w-full rounded-xl border border-[#d4a23f]/25 bg-[#0c0406]/80 px-4 py-3 text-sm text-white placeholder-[#9e8a84] transition outline-none focus:border-[#f3d57a] focus:ring-2 focus:ring-[#f3d57a]/20"
                   />
                 </div>
 
+                <input
+                  id="contact-message"
+                  aria-label="Message"
+                  type="text"
+                  required
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  placeholder={content.contact.form.messagePlaceholder}
+                  className="w-full rounded-xl border border-[#d4a23f]/25 bg-[#0c0406]/80 px-4 py-3 text-sm text-white placeholder-[#9e8a84] transition outline-none focus:border-[#f3d57a] focus:ring-2 focus:ring-[#f3d57a]/20"
+                />
+
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-400 via-violet-500 to-rose-500 px-7 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_-8px_rgba(168,85,247,0.7)] transition hover:brightness-110"
+                  className="btn-gold inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-bold transition"
                 >
                   {content.contact.form.submitLabel}
-                  <Send className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
             )}
-          </SpotlightCard>
-        </motion.div>
-      </div>
+          </div>
+        </div>
+      </motion.div>
     </section>
   )
 }

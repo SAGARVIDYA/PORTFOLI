@@ -1,33 +1,51 @@
-import { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronLeft, ChevronRight, Code2, X } from 'lucide-react'
+import { useState } from 'react'
 import { ProjectCard } from '../components/ProjectCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { content } from '../data/content'
 
 export function ProjectsSection() {
-  const [activeCategory, setActiveCategory] = useState<string>(
-    content.projects.filterAllLabel,
-  )
+  const projects = content.projects.items
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [modalOpen, setModalOpen] = useState(false)
 
-  const categories = useMemo(() => {
-    const unique = Array.from(
-      new Set(content.projects.items.map((item) => item.category)),
-    )
-    return [content.projects.filterAllLabel, ...unique]
-  }, [])
+  const total = projects.length
+  const activeProject = projects[activeIndex]
 
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === content.projects.filterAllLabel) {
-      return content.projects.items
+  const getPosition = (
+    idx: number,
+  ): 'left' | 'center' | 'right' | 'hidden' => {
+    if (idx === activeIndex) {
+      return 'center'
     }
-    return content.projects.items.filter(
-      (item) => item.category === activeCategory,
-    )
-  }, [activeCategory])
+    const prevIdx = (activeIndex - 1 + total) % total
+    const nextIdx = (activeIndex + 1) % total
+    if (idx === prevIdx) {
+      return 'left'
+    }
+    if (idx === nextIdx) {
+      return 'right'
+    }
+    return 'hidden'
+  }
+
+  const handlePrev = () => {
+    setActiveIndex((prev) => (prev - 1 + total) % total)
+  }
+
+  const handleNext = () => {
+    setActiveIndex((prev) => (prev + 1) % total)
+  }
+
+  const prevIdx = (activeIndex - 1 + total) % total
+  const nextIdx = (activeIndex + 1) % total
+  const orderedIndices = [prevIdx, activeIndex, nextIdx]
 
   return (
     <section
       id="projects"
-      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
+      className="relative mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
     >
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <SectionHeader
@@ -36,38 +54,163 @@ export function ProjectsSection() {
           subheading={content.projects.subheading}
         />
 
-        <div
-          role="tablist"
-          aria-label="Filter projects by category"
-          className="flex flex-wrap gap-2"
-        >
-          {categories.map((category) => {
-            const isSelected = activeCategory === category
-            return (
-              <button
-                key={category}
-                role="tab"
-                type="button"
-                aria-selected={isSelected}
-                onClick={() => setActiveCategory(category)}
-                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-                  isSelected
-                    ? 'border-transparent bg-gradient-to-r from-sky-400 via-violet-500 to-rose-500 text-white shadow-[0_0_24px_-6px_rgba(168,85,247,0.8)]'
-                    : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white'
-                }`}
-              >
-                {category}
-              </button>
-            )
-          })}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            aria-label="Previous project"
+            onClick={handlePrev}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#14060a] text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#1f0910]"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next project"
+            onClick={handleNext}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#14060a] text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#1f0910]"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
-        {filteredProjects.map((project, index) => (
-          <ProjectCard key={project.id} project={project} index={index} />
-        ))}
+      {/* 3D Perspective Showcase Stage (matches Image 3!) */}
+      <div className="relative mt-14 pb-8">
+        <div
+          aria-hidden="true"
+          className="bg-perspective-floor pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-75 [mask-image:radial-gradient(ellipse_70%_80%_at_50%_100%,#000_30%,transparent_100%)]"
+        />
+
+        <div className="relative z-10 flex items-center justify-center gap-4 lg:gap-8">
+          {orderedIndices.map((idx) => (
+            <ProjectCard
+              key={projects[idx].id}
+              project={projects[idx]}
+              position={getPosition(idx)}
+              onSelect={() => setActiveIndex(idx)}
+            />
+          ))}
+        </div>
+
+        {/* Dots indicator */}
+        <div className="mt-7 flex items-center justify-center gap-2">
+          {projects.map((proj, idx) => (
+            <button
+              key={proj.id}
+              type="button"
+              aria-label={`Select ${proj.title}`}
+              onClick={() => setActiveIndex(idx)}
+              className={`h-2 rounded-full transition-all ${
+                idx === activeIndex
+                  ? 'w-7 bg-gradient-to-r from-[#f3d57a] to-[#e11d48]'
+                  : 'w-2 bg-[#d4a23f]/30 hover:bg-[#d4a23f]/60'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Centered CTA pair matching Image 3 */}
+        <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="btn-gold rounded-full px-7 py-3 text-sm font-bold transition"
+          >
+            {content.projects.primaryActionLabel}
+          </button>
+
+          {activeProject?.repoUrl && (
+            <a
+              href={activeProject.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#d4a23f]/45 bg-[#120408] px-6 py-3 text-sm font-semibold text-[#f5ece6] transition hover:border-[#f3d57a] hover:bg-[#1d080e]"
+            >
+              <Code2 className="h-4 w-4 text-[#f3d57a]" />
+              {content.projects.repoActionLabel}
+            </a>
+          )}
+        </div>
       </div>
+
+      {/* Case Study Drawer / Modal */}
+      <AnimatePresence>
+        {modalOpen && activeProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.97 }}
+              onClick={(event) => event.stopPropagation()}
+              className="card-oxblood relative w-full max-w-xl rounded-3xl p-6 sm:p-8"
+            >
+              <button
+                type="button"
+                aria-label="Close case study"
+                onClick={() => setModalOpen(false)}
+                className="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#1a070d] text-[#f3d57a] transition hover:border-[#f3d57a]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <span className="font-mono text-[11px] tracking-[0.22em] text-[#d4a23f] uppercase">
+                {activeProject.category} · {activeProject.year}
+              </span>
+
+              <h3 className="font-serif-display mt-2 text-3xl font-extrabold text-white">
+                {activeProject.title}
+              </h3>
+
+              <p className="mt-4 text-sm leading-relaxed text-[#d9c8c3] sm:text-base">
+                {activeProject.summary}
+              </p>
+
+              <ul className="mt-5 space-y-2.5 text-sm text-[#e8d9d4]">
+                {activeProject.highlights.map((bullet) => (
+                  <li key={bullet} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f3d57a]"
+                    />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                {activeProject.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-[#d4a23f]/35 bg-[#1b070d] px-3 py-1 text-xs font-medium text-[#f5ece6]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {activeProject.repoUrl && (
+                <div className="mt-7 border-t border-[#d4a23f]/20 pt-5">
+                  <a
+                    href={activeProject.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold"
+                  >
+                    <Code2 className="h-4 w-4" />
+                    View on GitHub
+                  </a>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

@@ -1,6 +1,7 @@
 import gsap from 'gsap'
-import { ArrowDown, ArrowRight, Download, Sparkles } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Cpu, Download, Wrench } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { type ActionPhase } from '../components/HeroCanvas'
 import { MagneticButton } from '../components/MagneticButton'
 import { content } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
@@ -13,69 +14,39 @@ function CanvasPlaceholder() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <div className="absolute top-1/2 right-[8%] h-80 w-80 -translate-y-1/2 rounded-full bg-gradient-to-tr from-sky-500/20 via-violet-500/20 to-rose-500/20 blur-3xl sm:h-[26rem] sm:w-[26rem]" />
+      <div className="absolute top-1/2 right-[8%] h-80 w-72 -translate-y-1/2 rounded-3xl border border-[#d4a23f]/30 bg-gradient-to-b from-[#2b0812] to-[#110408]" />
     </div>
   )
 }
 
-function TypewriterSubtitle({ roles }: { roles: string[] }) {
-  const prefersReducedMotion = usePrefersReducedMotion()
-  const [roleIndex, setRoleIndex] = useState(0)
-  const [charCount, setCharCount] = useState(roles[0]?.length ?? 0)
-  const [isDeleting, setIsDeleting] = useState(false)
-
-  useEffect(() => {
-    if (prefersReducedMotion || roles.length === 0) {
-      return
-    }
-
-    const currentWord = roles[roleIndex % roles.length]
-
-    let delay = isDeleting ? 34 : 64
-    if (!isDeleting && charCount === currentWord.length) {
-      delay = 1800
-    } else if (isDeleting && charCount === 0) {
-      delay = 260
-    }
-
-    const timer = window.setTimeout(() => {
-      if (!isDeleting && charCount < currentWord.length) {
-        setCharCount((prev) => prev + 1)
-      } else if (!isDeleting && charCount === currentWord.length) {
-        setIsDeleting(true)
-      } else if (isDeleting && charCount > 0) {
-        setCharCount((prev) => prev - 1)
-      } else {
-        setIsDeleting(false)
-        setRoleIndex((prev) => (prev + 1) % roles.length)
-      }
-    }, delay)
-
-    return () => window.clearTimeout(timer)
-  }, [charCount, isDeleting, prefersReducedMotion, roleIndex, roles])
-
-  const activeText = prefersReducedMotion
-    ? (roles[0] ?? '')
-    : (roles[roleIndex % roles.length] ?? '').slice(0, charCount)
-
-  return (
-    <div className="mt-4 flex min-h-[2.4rem] items-center font-heading text-xl font-semibold text-white sm:text-2xl lg:text-[1.85rem]">
-      <span className="text-gradient-prism">{activeText}</span>
-      {!prefersReducedMotion && (
-        <span
-          aria-hidden="true"
-          className="ml-1.5 inline-block h-6 w-[2.5px] animate-pulse rounded-full bg-gradient-to-b from-sky-400 to-rose-400 align-middle sm:h-7"
-        />
-      )}
-    </div>
-  )
+const phaseLabels: Record<
+  ActionPhase,
+  { text: string; badgeClass: string; Icon: typeof Wrench }
+> = {
+  analyzing: {
+    text: '01 · Analyzing problem',
+    badgeClass: 'border-[#e11d48]/50 bg-[#881337]/80 text-[#fecdd3]',
+    Icon: Wrench,
+  },
+  building: {
+    text: '02 · Engineering solution',
+    badgeClass: 'border-[#f59e0b]/50 bg-[#451a03]/80 text-[#fde68a]',
+    Icon: Cpu,
+  },
+  achieved: {
+    text: '03 · 200 OK achieved!',
+    badgeClass: 'border-[#f3d57a]/70 bg-[#2a1a06]/90 text-[#f3d57a]',
+    Icon: CheckCircle2,
+  },
 }
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const prefersReducedMotion = usePrefersReducedMotion()
+  const [phase, setPhase] = useState<ActionPhase>('analyzing')
 
-  const nameWords = useMemo(() => content.hero.name.split(' '), [])
+  const firstChars = useMemo(() => Array.from(content.hero.firstName), [])
+  const lastChars = useMemo(() => Array.from(content.hero.lastName), [])
 
   useEffect(() => {
     if (prefersReducedMotion || !sectionRef.current) {
@@ -95,11 +66,10 @@ export function HeroSection() {
         .from(
           '[data-hero-letter]',
           {
-            y: 36,
+            y: 34,
             opacity: 0,
-            rotateX: -45,
-            duration: 0.58,
-            stagger: 0.03,
+            duration: 0.55,
+            stagger: 0.035,
             clearProps: 'transform,opacity',
           },
           '-=0.2',
@@ -107,99 +77,110 @@ export function HeroSection() {
         .from(
           '[data-hero-fade]',
           {
-            y: 20,
+            y: 18,
             opacity: 0,
-            duration: 0.6,
-            stagger: 0.09,
+            duration: 0.55,
+            stagger: 0.08,
             clearProps: 'transform,opacity',
           },
-          '-=0.28',
+          '-=0.25',
         )
     }, sectionRef)
 
     return () => ctx.revert()
   }, [prefersReducedMotion])
 
+  const activePhase = phaseLabels[phase]
+  const PhaseIcon = activePhase.Icon
+
   return (
     <section
       id="top"
       ref={sectionRef}
-      className="relative -mt-16 flex min-h-[100svh] items-center overflow-hidden pt-20 pb-14"
+      className="relative -mt-16 flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-8"
     >
+      {/* Full-bleed lazy-loaded 3D Developer Problem -> Solution -> Achieved Canvas */}
       <div className="absolute inset-0 z-0">
         <Suspense fallback={<CanvasPlaceholder />}>
-          <LazyHeroCanvas />
+          <LazyHeroCanvas onPhaseChange={setPhase} />
         </Suspense>
       </div>
 
-      {/* Subtle directional readability mask without killing vibrancy */}
+      {/* Warm vignette for crisp editorial typography legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#060714]/90 via-[#060714]/45 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-[#060714] to-transparent"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#0a0406]/95 via-[#0a0406]/55 to-transparent"
       />
 
-      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+      {/* Foreground Content + Floating Cards */}
+      <div className="pointer-events-none relative z-20 mx-auto my-auto grid w-full max-w-6xl items-center gap-10 px-5 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="lg:col-span-6">
           <div
             data-hero-badge
-            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3.5 py-1.5 text-xs font-medium text-sky-200 backdrop-blur-md"
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#d4a23f]/35 bg-[#16070c]/85 px-4 py-1.5 text-xs font-medium text-[#f5ece6] backdrop-blur-md"
           >
-            <Sparkles className="h-3.5 w-3.5 text-sky-300" />
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#e11d48]" />
             <span>{content.hero.availabilityBadge}</span>
           </div>
 
           <p
             data-hero-fade
-            className="mt-6 font-mono text-xs font-medium tracking-[0.22em] text-slate-400 uppercase"
+            className="mt-6 font-mono text-xs font-medium tracking-[0.26em] text-[#d4a23f] uppercase"
           >
-            {content.hero.greeting}
+            {content.hero.eyebrow}
           </p>
 
           <h1
-            aria-label={content.hero.name}
-            className="mt-2 font-heading text-5xl leading-[1.01] font-extrabold tracking-tight text-white [perspective:800px] sm:text-6xl lg:text-[4.65rem]"
+            aria-label={content.hero.fullName}
+            className="font-serif-display mt-3 text-6xl leading-[0.94] font-black tracking-tight sm:text-7xl lg:text-[5.5rem]"
           >
-            {nameWords.map((word, wordIdx) => (
-              <span
-                key={`${word}-${wordIdx}`}
-                className="mr-[0.26em] inline-block whitespace-nowrap last:mr-0"
-              >
-                {Array.from(word).map((char, charIdx) => (
-                  <span
-                    key={`${wordIdx}-${charIdx}`}
-                    data-hero-letter
-                    aria-hidden="true"
-                    className="inline-block bg-gradient-to-b from-white via-white to-slate-300 bg-clip-text text-transparent will-change-transform"
-                  >
-                    {char}
-                  </span>
-                ))}
-              </span>
-            ))}
+            <span className="block whitespace-nowrap text-white">
+              {firstChars.map((char, idx) => (
+                <span
+                  key={`f-${idx}`}
+                  data-hero-letter
+                  aria-hidden="true"
+                  className="inline-block will-change-transform"
+                >
+                  {char}
+                </span>
+              ))}
+            </span>
+            <span className="block whitespace-nowrap">
+              {lastChars.map((char, idx) => (
+                <span
+                  key={`l-${idx}`}
+                  data-hero-letter
+                  aria-hidden="true"
+                  className="text-gradient-gold-coral inline-block will-change-transform"
+                >
+                  {char}
+                </span>
+              ))}
+            </span>
           </h1>
-
-          <div data-hero-fade>
-            <TypewriterSubtitle roles={content.hero.roles} />
-          </div>
 
           <p
             data-hero-fade
-            className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg"
+            className="font-serif-display mt-4 text-xl font-bold text-[#f3d57a] sm:text-2xl"
+          >
+            {content.hero.role}
+          </p>
+
+          <p
+            data-hero-fade
+            className="mt-4 max-w-md text-sm leading-relaxed text-[#d9c8c3] sm:text-base"
           >
             {content.hero.description}
           </p>
 
           <div
             data-hero-fade
-            className="pointer-events-auto mt-8 flex flex-wrap items-center gap-4"
+            className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3.5"
           >
             <MagneticButton
               href={content.hero.primaryCta.href}
-              className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-sky-400 via-violet-500 to-rose-500 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_36px_-8px_rgba(168,85,247,0.7)] transition hover:brightness-110"
+              className="btn-gold inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-bold transition"
             >
               <span>{content.hero.primaryCta.label}</span>
               <ArrowRight className="h-4 w-4" />
@@ -208,46 +189,66 @@ export function HeroSection() {
             <MagneticButton
               href={content.hero.secondaryCta.href}
               download={content.hero.secondaryCta.downloadName}
-              className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/[0.06] px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-xl transition hover:border-sky-400/50 hover:bg-white/[0.12]"
+              className="inline-flex items-center justify-center rounded-full border border-[#d4a23f]/45 bg-[#13060a]/85 px-6 py-3 text-sm font-semibold text-[#f5ece6] backdrop-blur-md transition hover:border-[#f3d57a] hover:bg-[#1e0a10]"
             >
-              <Download className="h-4 w-4 text-sky-300" />
+              <Download className="h-4 w-4 text-[#f3d57a]" />
               <span>{content.hero.secondaryCta.label}</span>
             </MagneticButton>
           </div>
+        </div>
 
+        {/* Right side floating 3D HUD badges framed around the 3D animated character */}
+        <div className="relative hidden min-h-[420px] lg:col-span-6 lg:block">
+          {/* Live 3D Story Phase Indicator */}
           <div
-            data-hero-fade
-            className="pointer-events-auto mt-12 inline-grid max-w-lg grid-cols-3 gap-6 rounded-2xl border border-white/12 bg-[#0b0e20]/70 px-6 py-4 backdrop-blur-xl"
+            className={`pointer-events-auto absolute top-4 right-2 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium backdrop-blur-md transition-colors duration-300 ${activePhase.badgeClass}`}
           >
-            {content.hero.stats.map((stat, idx) => (
-              <div key={stat.label}>
-                <div
-                  className={`font-heading text-2xl font-bold sm:text-3xl ${
-                    idx === 0
-                      ? 'text-sky-300'
-                      : idx === 1
-                        ? 'text-violet-300'
-                        : 'text-rose-300'
-                  }`}
-                >
-                  {stat.value}
-                </div>
-                <div className="mt-0.5 text-xs text-slate-300">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
+            <PhaseIcon className="h-3.5 w-3.5" />
+            <span>{activePhase.text}</span>
+          </div>
+
+          {/* Floating card 1: API · 200 OK */}
+          <div className="card-crimson pointer-events-auto absolute top-24 left-0 w-48 -rotate-3 rounded-xl px-4 py-3 backdrop-blur-md transition-transform duration-300 hover:rotate-0">
+            <p className="font-mono text-xs font-bold text-white">
+              {content.hero.floatingCards[0]?.title}
+            </p>
+            <p className="mt-0.5 text-[11px] text-rose-100/90">
+              {content.hero.floatingCards[0]?.subtitle}
+            </p>
+          </div>
+
+          {/* Floating card 2: <UI /> shipped */}
+          <div className="card-oxblood pointer-events-auto absolute top-1/2 -right-2 w-48 rotate-3 rounded-xl px-4 py-3 backdrop-blur-md transition-transform duration-300 hover:rotate-0">
+            <p className="font-mono text-xs font-bold text-[#f3d57a]">
+              {content.hero.floatingCards[1]?.title}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#cbbab5]">
+              {content.hero.floatingCards[1]?.subtitle}
+            </p>
+          </div>
+
+          {/* Floating card 3: Chennai · IN */}
+          <div className="card-oxblood pointer-events-auto absolute bottom-4 left-4 w-48 -rotate-2 rounded-xl px-4 py-3 backdrop-blur-md transition-transform duration-300 hover:rotate-0">
+            <p className="font-mono text-xs font-bold text-[#f3d57a]">
+              {content.hero.floatingCards[2]?.title}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#cbbab5]">
+              {content.hero.floatingCards[2]?.subtitle}
+            </p>
           </div>
         </div>
       </div>
 
-      <a
-        href="#about"
-        className="pointer-events-auto absolute bottom-6 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 font-mono text-[11px] font-medium tracking-[0.2em] text-slate-400 uppercase transition hover:text-sky-300 sm:inline-flex"
-      >
-        <ArrowDown className="h-3.5 w-3.5 animate-bounce text-sky-400" />
-        {content.hero.scrollHint}
-      </a>
+      {/* Bottom Tech Strip (matches Image 1!) */}
+      <div className="relative z-20 mx-auto mt-10 w-full max-w-6xl border-t border-[#d4a23f]/15 px-5 pt-5 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-[#d4a23f]/85">
+          {content.hero.techStrip.map((tech) => (
+            <span key={tech} className="transition hover:text-[#f3d57a]">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }

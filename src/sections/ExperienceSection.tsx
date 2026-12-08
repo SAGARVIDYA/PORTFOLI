@@ -3,7 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MapPin } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { SectionHeader } from '../components/SectionHeader'
-import { SpotlightCard } from '../components/SpotlightCard'
 import { content } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
@@ -49,72 +48,64 @@ export function ExperienceSection() {
         subheading={content.experience.subheading}
       />
 
-      <div className="relative mt-12 space-y-6 pl-6 before:absolute before:inset-y-2 before:left-[7px] before:w-[2px] before:bg-gradient-to-b before:from-sky-400 before:via-violet-500 before:to-rose-500/20 sm:pl-10 sm:before:left-[11px]">
+      <div className="relative mt-12 space-y-6 pl-6 before:absolute before:inset-y-2 before:left-[7px] before:w-[2px] before:bg-gradient-to-b before:from-[#f3d57a] before:via-[#e11d48] before:to-transparent sm:pl-10 sm:before:left-[11px]">
         {content.experience.items.map((item, idx) => {
-          const isFirst = idx === 0
+          const isGold = idx === 0
+
           return (
-            <div key={item.id} data-exp-item className="relative">
+            <article
+              key={item.id}
+              data-exp-item
+              className={`relative rounded-2xl p-6 transition hover:-translate-y-0.5 sm:p-7 ${
+                isGold ? 'card-oxblood' : 'card-crimson'
+              }`}
+            >
               <span
                 aria-hidden="true"
-                className={`absolute top-7 -left-[23px] h-3.5 w-3.5 rounded-full ring-4 ring-[#060714] sm:-left-[35px] ${
-                  isFirst
-                    ? 'bg-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.9)]'
-                    : 'bg-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.9)]'
+                className={`absolute top-7 -left-[23px] h-3.5 w-3.5 rounded-full ring-4 ring-[#0a0406] sm:-left-[35px] ${
+                  isGold
+                    ? 'bg-[#f3d57a] shadow-[0_0_16px_rgba(243,213,122,0.9)]'
+                    : 'bg-[#e11d48] shadow-[0_0_16px_rgba(225,29,72,0.9)]'
                 }`}
               />
 
-              <SpotlightCard
-                spotlightColor={
-                  isFirst
-                    ? 'rgba(56, 189, 248, 0.18)'
-                    : 'rgba(244, 63, 94, 0.18)'
-                }
-                className="p-6 sm:p-7"
-              >
-                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                  <div>
-                    <h3 className="font-heading text-xl font-bold text-white">
-                      {item.role}
-                    </h3>
-                    <p
-                      className={`mt-0.5 text-sm font-semibold ${
-                        isFirst ? 'text-sky-300' : 'text-rose-300'
-                      }`}
-                    >
-                      {item.company}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                    <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono">
-                      {item.period}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-slate-400">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                      {item.location}
-                    </span>
-                  </div>
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <div>
+                  <h3 className="font-serif-display text-xl font-bold text-white sm:text-2xl">
+                    {item.role}
+                  </h3>
+                  <p className="mt-0.5 text-sm font-semibold text-[#f3d57a]">
+                    {item.company}
+                  </p>
                 </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-slate-200">
-                  {item.summary}
-                </p>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#e9dad4]">
+                  <span className="rounded-full border border-[#f3d57a]/35 bg-black/25 px-3 py-1 font-mono">
+                    {item.period}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-[#f3d57a]" />
+                    {item.location}
+                  </span>
+                </div>
+              </div>
 
-                <ul className="mt-4 space-y-2 text-sm text-slate-300">
-                  {item.highlights.map((highlight) => (
-                    <li key={highlight} className="flex items-start gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${
-                          isFirst ? 'bg-sky-400' : 'bg-rose-400'
-                        }`}
-                      />
-                      <span>{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
-              </SpotlightCard>
-            </div>
+              <p className="mt-4 text-sm leading-relaxed text-[#f5ece6]">
+                {item.summary}
+              </p>
+
+              <ul className="mt-4 space-y-2 text-sm text-[#e4d3cd]">
+                {item.highlights.map((highlight) => (
+                  <li key={highlight} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f3d57a]"
+                    />
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
           )
         })}
       </div>

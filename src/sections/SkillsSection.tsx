@@ -1,35 +1,39 @@
 import { motion } from 'framer-motion'
-import { Code2, Database, Wrench } from 'lucide-react'
-import { useMemo } from 'react'
+import {
+  Atom,
+  Braces,
+  Cpu,
+  Database,
+  FileCode2,
+  GitBranch,
+  Globe,
+  Layers,
+  Send,
+  Server,
+  Table2,
+  Terminal,
+} from 'lucide-react'
 import { SectionHeader } from '../components/SectionHeader'
-import { SpotlightCard } from '../components/SpotlightCard'
-import { content } from '../data/content'
+import { content, type SkillCardItem } from '../data/content'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
-const groupIcons = [Code2, Database, Wrench]
-
-const groupStyles = [
-  {
-    spotlight: 'rgba(56, 189, 248, 0.2)',
-    iconBox: 'border-sky-400/35 bg-sky-400/12 text-sky-300',
-    pill: 'border-sky-400/25 bg-sky-500/[0.08] text-sky-100 hover:border-sky-400/60',
-  },
-  {
-    spotlight: 'rgba(168, 85, 247, 0.2)',
-    iconBox: 'border-violet-400/35 bg-violet-400/12 text-violet-300',
-    pill: 'border-violet-400/25 bg-violet-500/[0.08] text-violet-100 hover:border-violet-400/60',
-  },
-  {
-    spotlight: 'rgba(244, 63, 94, 0.18)',
-    iconBox: 'border-rose-400/35 bg-rose-400/12 text-rose-300',
-    pill: 'border-rose-400/25 bg-rose-500/[0.08] text-rose-100 hover:border-rose-400/60',
-  },
-]
+const skillIconMap: Record<SkillCardItem['iconKey'], typeof Atom> = {
+  react: Atom,
+  js: Braces,
+  node: Server,
+  api: Globe,
+  python: Terminal,
+  ai: Cpu,
+  mongo: Database,
+  html: FileCode2,
+  sql: Table2,
+  git: GitBranch,
+  postman: Send,
+  bootstrap: Layers,
+}
 
 export function SkillsSection() {
-  const allSkills = useMemo(
-    () => content.skills.groups.flatMap((group) => group.items),
-    [],
-  )
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   return (
     <section
@@ -42,62 +46,66 @@ export function SkillsSection() {
         subheading={content.skills.subheading}
       />
 
-      {/* Animated skill ticker */}
-      <div
-        aria-hidden="true"
-        className="mt-10 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0e20]/70 py-3.5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
-      >
-        <div className="animate-marquee flex w-max gap-3 px-4">
-          {[...allSkills, ...allSkills].map((skill, idx) => (
-            <span
-              key={`${skill}-${idx}`}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 font-mono text-xs font-medium text-slate-200"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-sky-400 to-rose-400" />
-              {skill}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-3">
-        {content.skills.groups.map((group, index) => {
-          const Icon = groupIcons[index % groupIcons.length]
-          const style = groupStyles[index % groupStyles.length]
+      {/* Alternating Crimson & Oxblood 3D Cards with 3D Animated Icons (matches Image 4!) */}
+      <div className="mt-12 grid grid-cols-2 gap-4 [perspective:1100px] sm:grid-cols-3 lg:grid-cols-4">
+        {content.skills.cards.map((skill, index) => {
+          const Icon = skillIconMap[skill.iconKey]
+          const isCrimson = skill.variant === 'crimson'
 
           return (
             <motion.div
-              key={group.id}
+              key={skill.name}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: index * 0.08 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.4, delay: index * 0.04 }}
+              whileHover={
+                prefersReducedMotion
+                  ? undefined
+                  : { rotateX: 8, rotateY: -8, y: -6, scale: 1.02 }
+              }
+              className={`group relative overflow-hidden rounded-2xl p-5 [transform-style:preserve-3d] transition-shadow duration-300 ${
+                isCrimson ? 'card-crimson' : 'card-oxblood'
+              }`}
             >
-              <SpotlightCard spotlightColor={style.spotlight} className="h-full p-6">
-                <div
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${style.iconBox}`}
+              {/* Gold capsule top marker + 3D floating animated icon */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="h-1.5 w-6 rounded-full bg-gradient-to-r from-[#f3d57a] to-[#d49d35]" />
+                <motion.div
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { rotateY: [0, 360] }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          duration: 9 + (index % 4),
+                          repeat: Infinity,
+                          ease: 'linear',
+                        }
+                  }
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl border [transform-style:preserve-3d] ${
+                    isCrimson
+                      ? 'border-white/25 bg-black/20 text-[#f3d57a]'
+                      : 'border-[#d4a23f]/35 bg-[#1d080f] text-[#f3d57a]'
+                  }`}
                 >
-                  <Icon className="h-5 w-5" />
-                </div>
+                  <Icon className="h-4 w-4" />
+                </motion.div>
+              </div>
 
-                <h3 className="mt-5 font-heading text-xl font-bold text-white">
-                  {group.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  {group.description}
-                </p>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {group.items.map((skill) => (
-                    <span
-                      key={skill}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${style.pill}`}
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </SpotlightCard>
+              <h3
+                className={`font-serif-display mt-5 text-xl font-bold sm:text-2xl ${
+                  isCrimson ? 'text-white' : 'text-[#f3d57a]'
+                }`}
+              >
+                {skill.name}
+              </h3>
+              <p className="mt-1 font-mono text-[11px] text-[#e5d5cf]/80">
+                {skill.category}
+              </p>
             </motion.div>
           )
         })}

@@ -1,15 +1,10 @@
-export type AccentTone = 'primary' | 'secondary'
+export type AccentTone = 'gold' | 'crimson'
 
-export type SocialIconKey = 'github' | 'linkedin' | 'twitter' | 'mail' | 'globe'
+export type SocialIconKey = 'github' | 'linkedin' | 'mail' | 'globe'
 
 export interface NavLink {
   label: string
   href: string
-}
-
-export interface StatItem {
-  value: string
-  label: string
 }
 
 export interface ProjectItem {
@@ -17,13 +12,14 @@ export interface ProjectItem {
   title: string
   category: string
   year: string
+  shortSubtitle: string
   summary: string
+  highlights: string[]
   tags: string[]
   metric: string
   liveUrl?: string
   repoUrl?: string
-  accent: AccentTone
-  featured?: boolean
+  theme: 'crimson' | 'gold' | 'amber' | 'burgundy'
 }
 
 export interface ExperienceItem {
@@ -37,12 +33,23 @@ export interface ExperienceItem {
   accent: AccentTone
 }
 
-export interface SkillGroup {
-  id: string
-  title: string
-  description: string
-  accent: AccentTone
-  items: string[]
+export interface SkillCardItem {
+  name: string
+  category: string
+  variant: 'crimson' | 'dark'
+  iconKey:
+    | 'react'
+    | 'js'
+    | 'node'
+    | 'api'
+    | 'python'
+    | 'ai'
+    | 'mongo'
+    | 'html'
+    | 'sql'
+    | 'git'
+    | 'postman'
+    | 'bootstrap'
 }
 
 export interface SocialLink {
@@ -66,12 +73,12 @@ export interface PortfolioContent {
   }
   hero: {
     availabilityBadge: string
-    greeting: string
-    name: string
+    eyebrow: string
+    firstName: string
+    lastName: string
+    fullName: string
     role: string
     roles: string[]
-    headlinePrefix: string
-    headlineHighlight: string
     description: string
     primaryCta: {
       label: string
@@ -82,12 +89,15 @@ export interface PortfolioContent {
       href: string
       downloadName?: string
     }
-    scrollHint: string
-    stats: StatItem[]
+    floatingCards: {
+      title: string
+      subtitle: string
+      tone: 'crimson' | 'dark'
+    }[]
+    techStrip: string[]
   }
   about: {
     eyebrow: string
-    displayName: string
     heading: string
     bio: string
     cardTitle: string
@@ -95,7 +105,6 @@ export interface PortfolioContent {
     quickStats: {
       value: string
       label: string
-      accent: AccentTone
     }[]
     education: {
       degree: string
@@ -108,9 +117,8 @@ export interface PortfolioContent {
     eyebrow: string
     heading: string
     subheading: string
-    filterAllLabel: string
-    liveLabel: string
-    repoLabel: string
+    primaryActionLabel: string
+    repoActionLabel: string
     items: ProjectItem[]
   }
   experience: {
@@ -123,23 +131,18 @@ export interface PortfolioContent {
     eyebrow: string
     heading: string
     subheading: string
-    groups: SkillGroup[]
+    cards: SkillCardItem[]
   }
   contact: {
     eyebrow: string
     heading: string
-    subheading: string
     email: string
     location: string
-    responseTime: string
     copyEmailLabel: string
     copiedEmailLabel: string
     form: {
-      nameLabel: string
       namePlaceholder: string
-      emailLabel: string
       emailPlaceholder: string
-      messageLabel: string
       messagePlaceholder: string
       submitLabel: string
       successTitle: string
@@ -161,9 +164,9 @@ export interface PortfolioContent {
  */
 export const content: PortfolioContent = {
   meta: {
-    title: 'S. Vidya Sagar — Full Stack Developer',
+    title: 'S. Vidya Sagar — Full Stack Developer · AI Tools',
     description:
-      'M.Sc Computer Science student building responsive web apps and AI-powered tools.',
+      'M.Sc Computer Science student in Chennai building responsive web apps, RESTful backends, and practical AI tools.',
     brandMark: 'VS',
     brandName: 'S. Vidya Sagar',
   },
@@ -176,53 +179,72 @@ export const content: PortfolioContent = {
       { label: 'Skills', href: '#skills' },
       { label: 'Contact', href: '#contact' },
     ],
-    ctaLabel: 'Contact',
+    ctaLabel: 'Hire me',
     ctaHref: '#contact',
   },
 
   hero: {
-    availabilityBadge: 'Open to Internships & Full Stack Roles',
-    greeting: 'Portfolio · 2026',
-    name: 'S. Vidya Sagar',
-    role: 'Full Stack Developer',
+    availabilityBadge: 'Open to internships & full stack roles',
+    eyebrow: 'PORTFOLIO · 2026',
+    firstName: 'Vidya',
+    lastName: 'Sagar',
+    fullName: 'S. Vidya Sagar',
+    role: 'Full Stack Developer · AI Tools',
     roles: [
-      'Full Stack Developer',
-      'MERN & SQL Builder',
-      'Applied AI Developer',
+      'Full Stack Developer · AI Tools',
+      'MERN & SQL Engineer',
+      'M.Sc Computer Science · Chennai',
     ],
-    headlinePrefix: 'Building web apps &',
-    headlineHighlight: 'AI-powered tools.',
     description:
-      'M.Sc Computer Science student based in Chennai building responsive web applications, RESTful backends, and practical AI tools.',
+      'M.Sc Computer Science student in Chennai building responsive web apps, RESTful backends and practical AI tools.',
     primaryCta: {
-      label: 'View Projects',
+      label: 'View projects',
       href: '#projects',
     },
     secondaryCta: {
-      label: 'Download Resume',
+      label: 'Download resume',
       href: '/resume.pdf',
       downloadName: 'S_Vidya_Sagar_Resume.pdf',
     },
-    scrollHint: 'Scroll to explore',
-    stats: [
-      { value: '4', label: 'Featured Projects' },
-      { value: '2', label: 'Edunet Internships' },
-      { value: '8.0', label: 'M.Sc CGPA' },
+    floatingCards: [
+      {
+        title: 'API · 200 OK',
+        subtitle: 'REST backend live',
+        tone: 'crimson',
+      },
+      {
+        title: '<UI /> shipped',
+        subtitle: 'Responsive on every screen',
+        tone: 'dark',
+      },
+      {
+        title: 'Chennai · IN',
+        subtitle: 'Open to internships',
+        tone: 'dark',
+      },
+    ],
+    techStrip: [
+      'React',
+      'Node.js',
+      'REST APIs',
+      'Python',
+      'AI Tools',
+      'MongoDB',
+      'JavaScript',
     ],
   },
 
   about: {
-    eyebrow: '01 / About',
-    displayName: 'S. Vidya Sagar',
-    heading: 'Full Stack Developer & M.Sc Computer Science Student',
-    bio: 'M.Sc Computer Science student building responsive web apps and AI-powered tools. I work across full-stack JavaScript with React, Node.js, Express, MongoDB, and SQL alongside Python-based AI workflows.',
-    cardTitle: 'Overview',
-    cardSubtitle: 'Profile Snapshot',
+    eyebrow: 'ABOUT ME',
+    heading: 'Engineering craft meets practical AI.',
+    bio: 'M.Sc Computer Science student building responsive web apps and AI-powered tools. I bridge clean React interfaces with reliable Node.js, Express, MongoDB, and SQL backends alongside applied Python AI workflows.',
+    cardTitle: 'Builder Snapshot',
+    cardSubtitle: 'M.Sc CS · Chennai',
     quickStats: [
-      { value: 'M.Sc CS', label: 'DG Vaishnav College', accent: 'primary' },
-      { value: '2 internships', label: 'Edunet Foundation', accent: 'secondary' },
-      { value: '4 projects', label: 'Web & Applied AI', accent: 'primary' },
-      { value: 'Chennai', label: 'Tamil Nadu, India', accent: 'secondary' },
+      { value: 'M.Sc CS', label: 'DG Vaishnav College' },
+      { value: '2 Internships', label: 'Edunet Foundation' },
+      { value: '4 Projects', label: 'Full Stack & AI' },
+      { value: 'Chennai', label: 'Tamil Nadu, India' },
     ],
     education: [
       {
@@ -241,78 +263,89 @@ export const content: PortfolioContent = {
   },
 
   projects: {
-    eyebrow: '02 / Selected Work',
-    heading: 'Projects',
+    eyebrow: 'SELECTED WORK',
+    heading: 'Projects that hire themselves.',
     subheading:
-      'Full-stack web applications, React workflows, and applied AI tools.',
-    filterAllLabel: 'All',
-    liveLabel: 'Live Demo',
-    repoLabel: 'GitHub',
+      'Interactive 3D showcase of full-stack web apps, React workflows, and applied AI builds.',
+    primaryActionLabel: 'Open case study',
+    repoActionLabel: 'GitHub',
     items: [
       {
         id: 'dream-fitness-ai-voice-coach',
         title: 'Dream Fitness AI Voice Coach',
-        category: 'AI & Web App',
+        category: 'AI & Full Stack',
         year: '2026',
+        shortSubtitle: 'Bilingual Tamil + English AI coach · React + Vite',
         summary:
-          'Bilingual Tamil and English fitness voice coach integrating Whisper transcription and Indic Parler-TTS with PyTorch, Gradio, Hugging Face Spaces, and a React + Vite frontend.',
-        tags: [
-          'Indic Parler-TTS',
-          'Whisper',
-          'PyTorch',
-          'Gradio',
-          'HF Spaces',
-          'React + Vite',
+          'Bilingual Tamil and English AI fitness voice coach integrating Whisper speech recognition and Indic Parler-TTS on PyTorch, Gradio, Hugging Face Spaces, and a React + Vite interface.',
+        highlights: [
+          'Built bilingual Tamil + English TTS synthesis pipeline with Indic Parler-TTS and Whisper.',
+          'Deployed inference API on Hugging Face Spaces with Gradio and connected it to a responsive React + Vite client.',
         ],
+        tags: ['Indic Parler-TTS', 'Whisper', 'PyTorch', 'React + Vite'],
         metric: 'Bilingual Tamil + English',
         repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'primary',
-        featured: true,
-      },
-      {
-        id: 'facemask-ai',
-        title: 'FaceMask.ai',
-        category: 'Frontend / AI UI',
-        year: '2025',
-        summary:
-          'Interactive React image editing workflow designed for streamlined visual masking, live previewing, and responsive browser-side editing.',
-        tags: ['React', 'JavaScript', 'CSS', 'Image Workflow'],
-        metric: 'React image workflow',
-        repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'secondary',
-      },
-      {
-        id: 'turf-booking-site',
-        title: 'Turf Booking Site',
-        category: 'Full Stack Web',
-        year: '2025',
-        summary:
-          'End-to-end sports turf reservation web application featuring slot availability checks, booking management, and a relational SQL backend.',
-        tags: ['HTML', 'CSS', 'JavaScript', 'Express', 'SQL'],
-        metric: 'Express + SQL backend',
-        repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'primary',
+        theme: 'gold',
       },
       {
         id: 'notepad-mern',
         title: 'Notepad',
         category: 'Full Stack Web',
         year: '2024',
+        shortSubtitle: 'MERN CRUD notes · REST API + auth',
         summary:
-          'Full-stack MERN CRUD notes application enabling users to create, organize, update, and delete notes via RESTful APIs.',
-        tags: ['MongoDB', 'Express', 'React', 'Node.js', 'REST APIs'],
-        metric: 'MERN CRUD architecture',
+          'Full-stack MERN CRUD notes application enabling users to create, organize, edit, and delete notes seamlessly over Express and MongoDB REST APIs.',
+        highlights: [
+          'Structured Express REST endpoints backed by MongoDB collections with clean CRUD state management.',
+          'Built a fast, responsive React UI for instant note creation, search, and editing.',
+        ],
+        tags: ['React', 'Node.js', 'MongoDB', 'Express'],
+        metric: 'MERN CRUD App',
         repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'secondary',
+        theme: 'crimson',
+      },
+      {
+        id: 'facemask-ai',
+        title: 'FaceMask.ai',
+        category: 'AI UI Workflow',
+        year: '2025',
+        shortSubtitle: 'React image editing workflow · fast preview',
+        summary:
+          'Interactive React image editing workflow crafted for streamlined visual masking, canvas adjustments, and responsive browser-side previews.',
+        highlights: [
+          'Engineered clean multi-step React editing controls with instant visual feedback.',
+          'Optimized responsive layout for smooth desktop and mobile browser editing.',
+        ],
+        tags: ['React', 'JavaScript', 'CSS', 'UI Workflow'],
+        metric: 'Image Editing UI',
+        repoUrl: 'https://github.com/SAGARVIDYA',
+        theme: 'amber',
+      },
+      {
+        id: 'turf-booking-site',
+        title: 'Turf Booking Site',
+        category: 'Full Stack Web',
+        year: '2025',
+        shortSubtitle: 'Slot reservation · Express + SQL backend',
+        summary:
+          'End-to-end sports turf reservation platform featuring real-time slot availability checks, booking confirmation flows, and a relational SQL backend.',
+        highlights: [
+          'Modeled relational SQL tables for turf slots, customer bookings, and schedule conflict prevention.',
+          'Built interactive booking flows in HTML, CSS, and JavaScript backed by Express APIs.',
+        ],
+        tags: ['HTML/CSS', 'JavaScript', 'Express', 'SQL'],
+        metric: 'Express + SQL',
+        repoUrl: 'https://github.com/SAGARVIDYA',
+        theme: 'burgundy',
       },
     ],
   },
 
   experience: {
-    eyebrow: '03 / Experience',
-    heading: 'Internships',
+    eyebrow: 'EXPERIENCE',
+    heading: 'Internships & shipped engineering.',
     subheading:
-      'Hands-on engineering across cloud AI tooling and responsive web development.',
+      'Applied cloud AI assistants and responsive frontend builds at Edunet Foundation.',
     items: [
       {
         id: 'edunet-emerging-tech-2026',
@@ -323,10 +356,10 @@ export const content: PortfolioContent = {
         summary:
           'Worked on Agentic AI, Cybersecurity, and Quantum Computing on IBM Cloud, and built EduSimply, a RAG-based educational assistant.',
         highlights: [
-          'Built EduSimply, a RAG-based educational assistant designed to surface accurate study answers from structured learning material.',
-          'Explored Agentic AI workflows, Cybersecurity fundamentals, and Quantum Computing tooling on IBM Cloud.',
+          'Built EduSimply, a RAG-based educational assistant delivering grounded answers from study content.',
+          'Applied Agentic AI workflows, Cybersecurity fundamentals, and Quantum Computing tooling on IBM Cloud.',
         ],
-        accent: 'primary',
+        accent: 'gold',
       },
       {
         id: 'edunet-web-dev-2025',
@@ -335,72 +368,54 @@ export const content: PortfolioContent = {
         period: 'Aug – Sep 2025',
         location: 'Remote',
         summary:
-          'Designed and built responsive web interfaces and frontend workflows using HTML, CSS, JavaScript, and modern version control.',
+          'Designed and shipped responsive web interfaces using modern HTML, CSS, JavaScript, and structured Git workflows.',
         highlights: [
-          'Developed clean, mobile-friendly layouts and interactive UI components tested across screen sizes.',
-          'Collaborated using Git and GitHub workflows to deliver milestone-based web builds.',
+          'Crafted clean, mobile-friendly layouts and interactive UI components verified across viewports.',
+          'Delivered milestone-driven web projects using Git and GitHub collaboration workflows.',
         ],
-        accent: 'secondary',
+        accent: 'crimson',
       },
     ],
   },
 
   skills: {
-    eyebrow: '04 / Skills',
-    heading: 'Technical stack',
+    eyebrow: 'SKILLS',
+    heading: 'The toolkit behind the build.',
     subheading:
-      'Core languages, web frameworks, databases, and developer tools.',
-    groups: [
-      {
-        id: 'frontend-ui',
-        title: 'Frontend & Languages',
-        description:
-          'Building responsive interfaces, component architectures, and Python automation.',
-        accent: 'primary',
-        items: ['HTML', 'CSS', 'JavaScript', 'Python', 'React', 'Bootstrap'],
-      },
-      {
-        id: 'backend-databases',
-        title: 'Backend & Databases',
-        description:
-          'Designing RESTful APIs, server-side logic, and relational or document schemas.',
-        accent: 'secondary',
-        items: ['Node', 'Express', 'REST APIs', 'SQL', 'MongoDB'],
-      },
-      {
-        id: 'tools-workflow',
-        title: 'Developer Tools',
-        description:
-          'Version control, API verification, and collaborative software delivery.',
-        accent: 'primary',
-        items: ['Git', 'GitHub', 'Postman'],
-      },
+      'Interactive 3D-tilted skill cards spanning full-stack web, databases, APIs, and AI tooling.',
+    cards: [
+      { name: 'React', category: 'Frontend', variant: 'crimson', iconKey: 'react' },
+      { name: 'JavaScript', category: 'Language', variant: 'dark', iconKey: 'js' },
+      { name: 'Node.js', category: 'Runtime', variant: 'crimson', iconKey: 'node' },
+      { name: 'REST APIs', category: 'Architecture', variant: 'dark', iconKey: 'api' },
+      { name: 'Python', category: 'Language & AI', variant: 'dark', iconKey: 'python' },
+      { name: 'AI Tools', category: 'RAG & Speech', variant: 'crimson', iconKey: 'ai' },
+      { name: 'MongoDB', category: 'NoSQL DB', variant: 'dark', iconKey: 'mongo' },
+      { name: 'HTML / CSS', category: 'Web Core', variant: 'crimson', iconKey: 'html' },
+      { name: 'SQL', category: 'Relational DB', variant: 'crimson', iconKey: 'sql' },
+      { name: 'Express', category: 'Backend', variant: 'dark', iconKey: 'node' },
+      { name: 'Bootstrap', category: 'UI Framework', variant: 'crimson', iconKey: 'bootstrap' },
+      { name: 'Git & GitHub', category: 'Version Control', variant: 'dark', iconKey: 'git' },
+      { name: 'Postman', category: 'API Testing', variant: 'dark', iconKey: 'postman' },
     ],
   },
 
   contact: {
-    eyebrow: '05 / Contact',
-    heading: 'Get in touch',
-    subheading:
-      'Open to internships, full-stack projects, and software engineering opportunities.',
+    eyebrow: 'CONTACT',
+    heading: "Let's work together.",
     email: 'vsagar71004@gmail.com',
     location: 'Chennai, India',
-    responseTime: 'Typically responds within 24 hours',
     copyEmailLabel: 'Copy email',
     copiedEmailLabel: 'Copied!',
     form: {
-      nameLabel: 'Your Name',
       namePlaceholder: 'Your name',
-      emailLabel: 'Email Address',
-      emailPlaceholder: 'you@example.com',
-      messageLabel: 'Message',
-      messagePlaceholder:
-        'Share details about your role, project idea, or collaboration...',
-      submitLabel: 'Send Message',
-      successTitle: 'Message ready',
+      emailPlaceholder: 'Your email',
+      messagePlaceholder: 'Tell me about the role or project',
+      submitLabel: 'Send message',
+      successTitle: 'Message ready!',
       successMessage:
-        'Thanks for reaching out. You can also email me directly at vsagar71004@gmail.com for the fastest reply.',
-      resetLabel: 'Send another note',
+        'Thanks for reaching out. Email vsagar71004@gmail.com directly for the fastest response.',
+      resetLabel: 'Send another',
     },
     socials: [
       {
@@ -426,7 +441,7 @@ export const content: PortfolioContent = {
 
   footer: {
     copyright: '© 2026 S. Vidya Sagar. All rights reserved.',
-    tagline: 'Built with React, TypeScript & Tailwind CSS.',
+    tagline: 'Built with React, Three.js, GSAP & Tailwind CSS.',
     backToTopLabel: 'Back to top',
   },
 }

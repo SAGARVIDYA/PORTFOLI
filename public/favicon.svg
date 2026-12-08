@@ -1,21 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="prism" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="50%" stop-color="#a855f7" />
-      <stop offset="100%" stop-color="#f43f5e" />
+    <linearGradient id="gold" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3d57a" />
+      <stop offset="60%" stop-color="#d4a23f" />
+      <stop offset="100%" stop-color="#e11d48" />
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#060714" stroke="url(#prism)" stroke-width="2.5" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0a0406" stroke="url(#gold)" stroke-width="2.5" />
   <text
     x="32"
-    y="40"
+    y="41"
     text-anchor="middle"
-    fill="#ffffff"
-    font-family="Bricolage Grotesque, Plus Jakarta Sans, system-ui, sans-serif"
-    font-size="24"
+    fill="#f3d57a"
+    font-family="Playfair Display, Georgia, serif"
+    font-size="25"
     font-weight="800"
-    letter-spacing="-0.5"
   >
     VS
   </text>
