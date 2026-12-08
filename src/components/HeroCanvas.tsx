@@ -181,17 +181,37 @@ function AnimeRoomAndCharacter({
   const lastPhaseRef = useRef<ActionPhase>('walking')
   const frameCounterRef = useRef(0)
 
-  const screenAsset = useMemo(() => createScreenTexture(), [])
+  const monitorMatARef = useRef<THREE.MeshBasicMaterial>(null)
+  const monitorMatBRef = useRef<THREE.MeshBasicMaterial>(null)
+  const screenAssetRef = useRef<ReturnType<typeof createScreenTexture> | null>(
+    null,
+  )
+
   const dustPositions = useMemo(
     () => createRoomDust(isMobile ? 28 : 75),
     [isMobile],
   )
 
   useEffect(() => {
-    return () => {
-      screenAsset.texture.dispose()
+    const asset = createScreenTexture()
+    drawCodeScreen(asset.ctx, 'walking', 0)
+    asset.texture.needsUpdate = true
+    screenAssetRef.current = asset
+
+    if (monitorMatARef.current) {
+      monitorMatARef.current.map = asset.texture
+      monitorMatARef.current.needsUpdate = true
     }
-  }, [screenAsset])
+    if (monitorMatBRef.current) {
+      monitorMatBRef.current.map = asset.texture
+      monitorMatBRef.current.needsUpdate = true
+    }
+
+    return () => {
+      asset.texture.dispose()
+      screenAssetRef.current = null
+    }
+  }, [])
 
   useFrame((state, delta) => {
     const elapsed = state.clock.elapsedTime
@@ -218,9 +238,9 @@ function AnimeRoomAndCharacter({
 
     // Update live code screen texture every 4 frames for crisp 60fps
     frameCounterRef.current += 1
-    if (frameCounterRef.current % 4 === 0) {
-      drawCodeScreen(screenAsset.ctx, phase, elapsed)
-      screenAsset.texture.needsUpdate = true
+    if (frameCounterRef.current % 4 === 0 && screenAssetRef.current) {
+      drawCodeScreen(screenAssetRef.current.ctx, phase, elapsed)
+      screenAssetRef.current.texture.needsUpdate = true
     }
 
     // Smooth camera / diorama mouse parallax
@@ -589,7 +609,7 @@ function AnimeRoomAndCharacter({
           </RoundedBox>
           <mesh position={[0, 0, 0.024]}>
             <planeGeometry args={[0.96, 0.58]} />
-            <meshBasicMaterial map={screenAsset.texture} />
+            <meshBasicMaterial ref={monitorMatARef} color="#ffffff" />
           </mesh>
           <mesh position={[0, -0.39, -0.02]}>
             <boxGeometry args={[0.1, 0.14, 0.06]} />
@@ -603,7 +623,7 @@ function AnimeRoomAndCharacter({
           </RoundedBox>
           <mesh position={[0, 0, 0.024]}>
             <planeGeometry args={[0.7, 0.48]} />
-            <meshBasicMaterial map={screenAsset.texture} />
+            <meshBasicMaterial ref={monitorMatBRef} color="#ffffff" />
           </mesh>
         </group>
 
