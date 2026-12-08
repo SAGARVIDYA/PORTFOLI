@@ -61,7 +61,7 @@ export function ContactSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.55 }}
-        className="relative overflow-hidden rounded-3xl border border-[#d4a23f]/45 bg-gradient-to-r from-[#9f1239] via-[#3a0714] to-[#0e0407] p-7 shadow-[0_32px_80px_-24px_rgba(190,18,60,0.45)] sm:p-10 lg:p-12"
+        className="glow-card relative overflow-hidden rounded-3xl border border-[#d4a23f]/45 bg-gradient-to-r from-[#9f1239] via-[#3a0714] to-[#0e0407] p-7 shadow-[0_32px_80px_-24px_rgba(190,18,60,0.45)] sm:p-10 lg:p-12"
       >
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">

@@ -1,4 +1,4 @@
-import { Environment, Lightformer, RoundedBox } from '@react-three/drei'
+import { Environment, Lightformer, RoundedBox, Sparkles } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import {
@@ -177,6 +177,10 @@ function AnimeRoomAndCharacter({
   const sparkARef = useRef<THREE.Mesh>(null)
   const sparkBRef = useRef<THREE.Mesh>(null)
   const lampLightRef = useRef<THREE.PointLight>(null)
+  const lampConeMatRef = useRef<THREE.MeshBasicMaterial>(null)
+  const holoPanelLeftRef = useRef<THREE.Group>(null)
+  const holoPanelRightRef = useRef<THREE.Group>(null)
+  const pcStripMatRef = useRef<THREE.MeshStandardMaterial>(null)
 
   const lastPhaseRef = useRef<ActionPhase>('walking')
   const frameCounterRef = useRef(0)
@@ -502,7 +506,39 @@ function AnimeRoomAndCharacter({
     }
 
     if (lampLightRef.current) {
-      lampLightRef.current.intensity = phase === 'achieved' ? 4.2 : 2.8
+      lampLightRef.current.intensity = phase === 'achieved' ? 4.8 : 3.1
+    }
+
+    if (lampConeMatRef.current) {
+      lampConeMatRef.current.opacity =
+        phase === 'achieved' ? 0.14 : phase === 'coding' ? 0.1 : 0.06
+    }
+
+    if (holoPanelLeftRef.current) {
+      holoPanelLeftRef.current.position.y = 1.48 + Math.sin(elapsed * 1.4) * 0.06
+      holoPanelLeftRef.current.visible = phase === 'coding' || phase === 'achieved'
+    }
+
+    if (holoPanelRightRef.current) {
+      holoPanelRightRef.current.position.y =
+        1.52 + Math.cos(elapsed * 1.4) * 0.06
+      holoPanelRightRef.current.visible = phase === 'coding' || phase === 'achieved'
+    }
+
+    if (pcStripMatRef.current) {
+      pcStripMatRef.current.emissiveIntensity =
+        phase === 'achieved' ? 2.0 : 1.1 + Math.sin(elapsed * 5) * 0.3
+    }
+
+    // Subtle anime cinematic camera push-in during coding & pull-back on victory
+    if (!isMobile) {
+      const targetZ =
+        phase === 'coding' ? 5.35 : phase === 'achieved' ? 5.95 : 5.75
+      state.camera.position.z = THREE.MathUtils.lerp(
+        state.camera.position.z,
+        targetZ,
+        0.025,
+      )
     }
   })
 
@@ -664,11 +700,75 @@ function AnimeRoomAndCharacter({
           <pointLight
             ref={lampLightRef}
             position={[0.16, 0.35, 0.1]}
-            intensity={2.8}
-            distance={3.5}
+            intensity={3.1}
+            distance={3.8}
             color="#f3d57a"
           />
+          {/* Volumetric-style Golden Lamp Beam Cone */}
+          <mesh
+            position={[0.36, 0.14, 0.18]}
+            rotation={[0.08, 0, -0.35]}
+          >
+            <coneGeometry args={[0.58, 0.88, 20, 1, true]} />
+            <meshBasicMaterial
+              ref={lampConeMatRef}
+              color="#f3d57a"
+              transparent
+              opacity={0.08}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
         </group>
+
+        {/* Glowing PC Tower under the desk */}
+        <group position={[0.78, 0.28, -0.05]}>
+          <RoundedBox args={[0.32, 0.56, 0.58]} radius={0.03} smoothness={2}>
+            <meshStandardMaterial color="#120408" metalness={0.7} roughness={0.25} />
+          </RoundedBox>
+          <mesh position={[-0.165, 0, 0.18]}>
+            <boxGeometry args={[0.015, 0.44, 0.04]} />
+            <meshStandardMaterial
+              ref={pcStripMatRef}
+              color="#f3d57a"
+              emissive="#e11d48"
+              emissiveIntensity={1.2}
+            />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Holographic Floating Code Panes during Coding & Victory */}
+      <group
+        ref={holoPanelLeftRef}
+        position={[-1.45, 1.48, -0.45]}
+        rotation={[0, 0.45, 0]}
+        visible={false}
+      >
+        <RoundedBox args={[0.56, 0.38, 0.015]} radius={0.02} smoothness={2}>
+          <meshBasicMaterial
+            color="#f3d57a"
+            transparent
+            opacity={0.22}
+            blending={THREE.AdditiveBlending}
+          />
+        </RoundedBox>
+      </group>
+      <group
+        ref={holoPanelRightRef}
+        position={[0.55, 1.52, -0.82]}
+        rotation={[0, -0.35, 0]}
+        visible={false}
+      >
+        <RoundedBox args={[0.52, 0.34, 0.015]} radius={0.02} smoothness={2}>
+          <meshBasicMaterial
+            color="#e11d48"
+            transparent
+            opacity={0.26}
+            blending={THREE.AdditiveBlending}
+          />
+        </RoundedBox>
       </group>
 
       {/* Swivel Developer Chair */}
@@ -934,7 +1034,7 @@ function AnimeRoomAndCharacter({
         </mesh>
       </group>
 
-      {/* Ambient Room Embers */}
+      {/* Ambient Room Embers & Warm Bokeh Sparkles */}
       <points ref={dustRef}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[dustPositions, 3]} />
@@ -949,6 +1049,16 @@ function AnimeRoomAndCharacter({
           blending={THREE.AdditiveBlending}
         />
       </points>
+
+      <Sparkles
+        count={isMobile ? 16 : 38}
+        scale={[4.2, 2.6, 3.6]}
+        position={[0, 1.2, 0]}
+        size={1.8}
+        speed={0.4}
+        opacity={0.75}
+        color="#f3d57a"
+      />
     </group>
   )
 }
