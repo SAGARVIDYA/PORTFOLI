@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1020" />
+      <stop offset="100%" stop-color="#05050a" />
+    </linearGradient>
+    <linearGradient id="neon" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="url(#neon)" stroke-width="2.5" />
+  <text
+    x="32"
+    y="40"
+    text-anchor="middle"
+    fill="url(#neon)"
+    font-family="Space Grotesk, Inter, system-ui, sans-serif"
+    font-size="25"
+    font-weight="700"
+    letter-spacing="-0.5"
+  >
+    VS
+  </text>
+</svg>
