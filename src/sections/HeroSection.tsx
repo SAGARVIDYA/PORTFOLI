@@ -1,9 +1,8 @@
 import gsap from 'gsap'
 import { ArrowRight, CheckCircle2, Cpu, Download, Wrench } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { type ActionPhase } from '../components/HeroCanvas'
 import { MagneticButton } from '../components/MagneticButton'
-import { content } from '../data/content'
+import { content, type ActionPhase } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 
 const LazyHeroCanvas = lazy(() => import('../components/HeroCanvas'))

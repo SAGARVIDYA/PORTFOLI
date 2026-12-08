@@ -11,10 +11,9 @@ import {
   type ReactNode,
 } from 'react'
 import * as THREE from 'three'
+import { type ActionPhase } from '../data/content'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-
-export type ActionPhase = 'analyzing' | 'building' | 'achieved'
 
 interface CanvasErrorBoundaryProps {
   fallback: ReactNode

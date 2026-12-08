@@ -1,5 +1,7 @@
 export type AccentTone = 'gold' | 'crimson'
 
+export type ActionPhase = 'analyzing' | 'building' | 'achieved'
+
 export type SocialIconKey = 'github' | 'linkedin' | 'mail' | 'globe'
 
 export interface NavLink {
