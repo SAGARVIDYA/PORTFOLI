@@ -17,21 +17,21 @@ export function SectionHeader({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.35 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className={`max-w-2xl ${alignment}`}
     >
-      <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-[0.2em] text-cyan-400 uppercase">
-        <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500" />
+      <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-[0.18em] text-zinc-400 uppercase">
+        <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
         {eyebrow}
       </span>
-      <h2 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
+      <h2 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.65rem]">
         {heading}
       </h2>
       {subheading && (
-        <p className="mt-4 text-base leading-relaxed text-slate-400 sm:text-lg">
+        <p className="mt-3.5 text-base leading-relaxed text-zinc-400 sm:text-lg">
           {subheading}
         </p>
       )}

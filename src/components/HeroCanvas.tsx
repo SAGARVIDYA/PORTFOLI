@@ -80,39 +80,39 @@ function OrbitingParticles({
   pointerRef: MutableRefObject<PointerTarget>
   isMobile: boolean
 }) {
-  const cyanCloudRef = useRef<THREE.Points>(null)
-  const violetCloudRef = useRef<THREE.Points>(null)
+  const primaryCloudRef = useRef<THREE.Points>(null)
+  const secondaryCloudRef = useRef<THREE.Points>(null)
 
-  const cyanCount = isMobile ? 42 : 180
-  const violetCount = isMobile ? 30 : 140
+  const primaryCount = isMobile ? 42 : 160
+  const secondaryCount = isMobile ? 28 : 110
 
-  const cyanPositions = useMemo(
-    () => createOrbitPositions(cyanCount, 2.35, 4.4, 1.8, 17),
-    [cyanCount],
+  const primaryPositions = useMemo(
+    () => createOrbitPositions(primaryCount, 2.35, 4.4, 1.8, 17),
+    [primaryCount],
   )
-  const violetPositions = useMemo(
-    () => createOrbitPositions(violetCount, 2.6, 4.9, 2.4, 93),
-    [violetCount],
+  const secondaryPositions = useMemo(
+    () => createOrbitPositions(secondaryCount, 2.6, 4.9, 2.4, 93),
+    [secondaryCount],
   )
 
   useFrame((_, delta) => {
-    if (cyanCloudRef.current) {
-      cyanCloudRef.current.rotation.y += delta * 0.14
+    if (primaryCloudRef.current) {
+      primaryCloudRef.current.rotation.y += delta * 0.12
       if (!isMobile) {
-        cyanCloudRef.current.rotation.x = THREE.MathUtils.lerp(
-          cyanCloudRef.current.rotation.x,
-          0.25 + pointerRef.current.y * 0.16,
+        primaryCloudRef.current.rotation.x = THREE.MathUtils.lerp(
+          primaryCloudRef.current.rotation.x,
+          0.25 + pointerRef.current.y * 0.14,
           0.04,
         )
       }
     }
 
-    if (violetCloudRef.current) {
-      violetCloudRef.current.rotation.y -= delta * 0.1
+    if (secondaryCloudRef.current) {
+      secondaryCloudRef.current.rotation.y -= delta * 0.08
       if (!isMobile) {
-        violetCloudRef.current.rotation.z = THREE.MathUtils.lerp(
-          violetCloudRef.current.rotation.z,
-          -0.3 + pointerRef.current.x * 0.16,
+        secondaryCloudRef.current.rotation.z = THREE.MathUtils.lerp(
+          secondaryCloudRef.current.rotation.z,
+          -0.25 + pointerRef.current.x * 0.14,
           0.04,
         )
       }
@@ -121,37 +121,37 @@ function OrbitingParticles({
 
   return (
     <group>
-      <points ref={cyanCloudRef}>
+      <points ref={primaryCloudRef}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            args={[cyanPositions, 3]}
+            args={[primaryPositions, 3]}
           />
         </bufferGeometry>
         <pointsMaterial
-          color="#22d3ee"
-          size={isMobile ? 0.055 : 0.045}
+          color="#d4d4d8"
+          size={isMobile ? 0.045 : 0.036}
           sizeAttenuation
           transparent
-          opacity={0.85}
+          opacity={0.6}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
         />
       </points>
 
-      <points ref={violetCloudRef}>
+      <points ref={secondaryCloudRef}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            args={[violetPositions, 3]}
+            args={[secondaryPositions, 3]}
           />
         </bufferGeometry>
         <pointsMaterial
-          color="#a855f7"
-          size={isMobile ? 0.06 : 0.05}
+          color="#818cf8"
+          size={isMobile ? 0.05 : 0.042}
           sizeAttenuation
           transparent
-          opacity={0.75}
+          opacity={0.55}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
         />
@@ -174,8 +174,8 @@ function InteractiveCore({
 
   useFrame((state, delta) => {
     if (!isMobile) {
-      const targetCamX = pointerRef.current.x * 0.65
-      const targetCamY = pointerRef.current.y * 0.42
+      const targetCamX = pointerRef.current.x * 0.6
+      const targetCamY = pointerRef.current.y * 0.4
       state.camera.position.x = THREE.MathUtils.lerp(
         state.camera.position.x,
         targetCamX,
@@ -190,32 +190,32 @@ function InteractiveCore({
     }
 
     if (coreGroupRef.current) {
-      coreGroupRef.current.rotation.y += delta * 0.12
+      coreGroupRef.current.rotation.y += delta * 0.1
       if (!isMobile) {
         coreGroupRef.current.rotation.x = THREE.MathUtils.lerp(
           coreGroupRef.current.rotation.x,
-          pointerRef.current.y * 0.25,
+          pointerRef.current.y * 0.22,
           0.05,
         )
         coreGroupRef.current.rotation.z = THREE.MathUtils.lerp(
           coreGroupRef.current.rotation.z,
-          -pointerRef.current.x * 0.2,
+          -pointerRef.current.x * 0.18,
           0.05,
         )
       }
     }
 
     if (wireframeRef.current) {
-      wireframeRef.current.rotation.y -= delta * 0.18
-      wireframeRef.current.rotation.x += delta * 0.08
+      wireframeRef.current.rotation.y -= delta * 0.14
+      wireframeRef.current.rotation.x += delta * 0.06
     }
 
     if (ringOneRef.current) {
-      ringOneRef.current.rotation.z += delta * 0.28
+      ringOneRef.current.rotation.z += delta * 0.22
     }
 
     if (ringTwoRef.current) {
-      ringTwoRef.current.rotation.z -= delta * 0.22
+      ringTwoRef.current.rotation.z -= delta * 0.16
     }
   })
 
@@ -228,19 +228,19 @@ function InteractiveCore({
       scale={isMobile ? 0.78 : 1}
     >
       <Float
-        speed={isMobile ? 1.1 : 1.5}
-        rotationIntensity={isMobile ? 0.2 : 0.35}
-        floatIntensity={isMobile ? 0.35 : 0.6}
+        speed={isMobile ? 1.0 : 1.4}
+        rotationIntensity={isMobile ? 0.18 : 0.3}
+        floatIntensity={isMobile ? 0.3 : 0.55}
       >
         <group ref={coreGroupRef}>
           <mesh>
             <icosahedronGeometry args={[1.22, icosahedronDetail]} />
             <meshStandardMaterial
-              color="#0a0e1d"
+              color="#141418"
               emissive="#1e1b4b"
-              emissiveIntensity={0.6}
-              roughness={0.28}
-              metalness={0.85}
+              emissiveIntensity={0.35}
+              roughness={0.3}
+              metalness={0.88}
               flatShading
             />
           </mesh>
@@ -248,34 +248,31 @@ function InteractiveCore({
           <mesh ref={wireframeRef} scale={1.22}>
             <icosahedronGeometry args={[1.22, icosahedronDetail]} />
             <meshStandardMaterial
-              color="#22d3ee"
-              emissive="#22d3ee"
-              emissiveIntensity={isMobile ? 1.1 : 1.6}
+              color="#a1a1aa"
+              emissive="#818cf8"
+              emissiveIntensity={0.65}
               wireframe
               transparent
-              opacity={0.6}
-              toneMapped={false}
+              opacity={0.42}
             />
           </mesh>
 
           <mesh ref={ringOneRef} rotation={[Math.PI / 2.6, 0.28, 0]}>
-            <torusGeometry args={[2.15, 0.015, 10, ringSegments]} />
+            <torusGeometry args={[2.15, 0.012, 10, ringSegments]} />
             <meshStandardMaterial
-              color="#22d3ee"
-              emissive="#22d3ee"
-              emissiveIntensity={isMobile ? 1.3 : 2.0}
-              toneMapped={false}
+              color="#e4e4e7"
+              emissive="#818cf8"
+              emissiveIntensity={0.95}
             />
           </mesh>
 
           {!isMobile && (
             <mesh ref={ringTwoRef} rotation={[-Math.PI / 3.2, -0.4, 0]}>
-              <torusGeometry args={[2.55, 0.012, 12, ringSegments]} />
+              <torusGeometry args={[2.55, 0.01, 12, ringSegments]} />
               <meshStandardMaterial
-                color="#a855f7"
-                emissive="#a855f7"
-                emissiveIntensity={2.1}
-                toneMapped={false}
+                color="#71717a"
+                emissive="#6366f1"
+                emissiveIntensity={0.75}
               />
             </mesh>
           )}
@@ -293,8 +290,8 @@ export function HeroCanvasFallback() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <div className="absolute top-1/2 right-[8%] h-72 w-72 -translate-y-1/2 rounded-full border border-cyan-400/25 bg-gradient-to-br from-cyan-500/15 via-slate-900/60 to-violet-600/20 blur-[2px] shadow-[0_0_110px_-20px_rgba(34,211,238,0.4)] sm:h-80 sm:w-80" />
-      <div className="absolute top-1/2 right-[5%] hidden h-[25rem] w-[25rem] -translate-y-1/2 rounded-full border border-violet-500/20 sm:block" />
+      <div className="absolute top-1/2 right-[8%] h-72 w-72 -translate-y-1/2 rounded-full border border-white/10 bg-gradient-to-br from-indigo-500/12 via-zinc-900/60 to-zinc-800/20 blur-[1px] sm:h-80 sm:w-80" />
+      <div className="absolute top-1/2 right-[5%] hidden h-[25rem] w-[25rem] -translate-y-1/2 rounded-full border border-white/[0.06] sm:block" />
     </div>
   )
 }
@@ -334,17 +331,17 @@ export function HeroCanvas() {
             powerPreference: 'high-performance',
           }}
         >
-          <ambientLight intensity={0.45} />
-          <pointLight position={[5, 4, 5]} intensity={2.4} color="#22d3ee" />
-          <pointLight position={[-4, -3, 3]} intensity={2.0} color="#a855f7" />
+          <ambientLight intensity={0.55} />
+          <pointLight position={[5, 4, 5]} intensity={2.6} color="#e4e4e7" />
+          <pointLight position={[-4, -3, 3]} intensity={2.0} color="#818cf8" />
 
           <Suspense fallback={null}>
             <InteractiveCore pointerRef={pointerRef} isMobile={isMobile} />
             {!isMobile && (
               <EffectComposer multisampling={0}>
                 <Bloom
-                  intensity={0.65}
-                  luminanceThreshold={0.72}
+                  intensity={0.28}
+                  luminanceThreshold={0.85}
                   luminanceSmoothing={0.35}
                   mipmapBlur
                 />

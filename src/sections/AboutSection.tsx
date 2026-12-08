@@ -17,7 +17,7 @@ function SpherePlaceholder() {
       aria-hidden="true"
       className="flex h-full w-full items-center justify-center"
     >
-      <div className="h-48 w-48 rounded-full border border-cyan-400/20 bg-gradient-to-br from-cyan-500/15 via-slate-900/60 to-violet-600/20 blur-[1px]" />
+      <div className="h-44 w-44 rounded-full border border-white/10 bg-gradient-to-br from-zinc-800/60 via-zinc-900/70 to-indigo-950/50" />
     </div>
   )
 }
@@ -60,54 +60,45 @@ function FloatingGlassStatsCard() {
             ? undefined
             : { rotateX, rotateY, transformStyle: 'preserve-3d' }
         }
-        animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, -7, 0] }}
         transition={
           prefersReducedMotion
             ? undefined
             : { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }
         }
-        className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#0b0d1a]/75 p-6 shadow-[0_24px_80px_-22px_rgba(34,211,238,0.28)] backdrop-blur-2xl sm:p-7"
+        className="relative overflow-hidden rounded-3xl border border-white/12 bg-[#111114]/80 p-6 shadow-[0_24px_70px_-24px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:p-7"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-cyan-400/80 via-violet-400/70 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
         />
 
-        <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
           <div>
-            <span className="font-mono text-[11px] tracking-[0.2em] text-cyan-400 uppercase">
+            <span className="font-mono text-[11px] tracking-[0.2em] text-zinc-400 uppercase">
               {content.about.cardSubtitle}
             </span>
             <h3 className="mt-1 font-heading text-lg font-semibold text-white">
               {content.about.cardTitle}
             </h3>
           </div>
-          <span className="inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)]" />
+          <span className="inline-flex h-2 w-2 rounded-full bg-indigo-400" />
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3.5">
           {content.about.quickStats.map((stat, index) => {
             const Icon = statIcons[index % statIcons.length]
-            const isCyan = stat.accent === 'cyan'
 
             return (
               <div
                 key={stat.value}
-                className={`rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition ${
-                  isCyan
-                    ? 'hover:border-cyan-400/40 hover:bg-cyan-500/[0.06]'
-                    : 'hover:border-violet-400/40 hover:bg-violet-500/[0.06]'
-                }`}
+                className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 transition hover:border-white/20 hover:bg-white/[0.045]"
               >
-                <Icon
-                  className={`h-4 w-4 ${
-                    isCyan ? 'text-cyan-300' : 'text-violet-300'
-                  }`}
-                />
+                <Icon className="h-4 w-4 text-indigo-300" />
                 <div className="mt-3 font-heading text-xl font-bold text-white sm:text-2xl">
                   {stat.value}
                 </div>
-                <div className="mt-1 text-xs text-slate-400">{stat.label}</div>
+                <div className="mt-1 text-xs text-zinc-400">{stat.label}</div>
               </div>
             )
           })}
@@ -126,53 +117,48 @@ export function AboutSection() {
       className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28"
     >
       <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Large typographic column */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-7"
         >
-          <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-[0.2em] text-cyan-400 uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500" />
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-[0.18em] text-zinc-400 uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
             {content.about.eyebrow}
           </span>
 
-          <h2 className="text-gradient-neon mt-4 font-heading text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-[4.25rem]">
+          <h2 className="text-gradient-editorial mt-4 font-heading text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-[4.25rem]">
             {content.about.displayName}
           </h2>
 
-          <p className="mt-3 font-heading text-lg font-medium text-slate-200 sm:text-xl">
+          <p className="mt-3 font-heading text-lg font-medium text-zinc-200 sm:text-xl">
             {content.about.heading}
           </p>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
             {content.about.bio}
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {content.about.education.map((edu, idx) => (
+            {content.about.education.map((edu) => (
               <div
                 key={edu.degree}
-                className="rounded-2xl border border-white/10 bg-[#0b0c15]/80 p-4 backdrop-blur-md transition hover:border-white/20"
+                className="rounded-2xl border border-white/[0.08] bg-[#111114]/90 p-4 transition hover:border-white/20"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`font-mono text-[11px] tracking-wider uppercase ${
-                      idx === 0 ? 'text-cyan-400' : 'text-violet-400'
-                    }`}
-                  >
+                  <span className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase">
                     {edu.period}
                   </span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
+                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-zinc-200">
                     {edu.score}
                   </span>
                 </div>
                 <p className="mt-2 font-heading text-sm font-semibold text-white">
                   {edu.degree}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-zinc-400">
                   {edu.institution}
                 </p>
               </div>
@@ -180,9 +166,8 @@ export function AboutSection() {
           </div>
         </motion.div>
 
-        {/* Visual column: distorted 3D sphere beside the text + floating 3D glass stats card */}
         <motion.div
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.6, delay: 0.1 }}
@@ -191,7 +176,7 @@ export function AboutSection() {
           <div className="relative h-52 w-full sm:h-64">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-cyan-500/20 via-transparent to-violet-500/25 blur-3xl"
+              className="pointer-events-none absolute inset-6 rounded-full bg-indigo-500/10 blur-3xl"
             />
             {isMobile ? (
               <SpherePlaceholder />

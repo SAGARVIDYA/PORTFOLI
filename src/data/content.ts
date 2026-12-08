@@ -1,4 +1,4 @@
-export type AccentColor = 'cyan' | 'violet'
+export type AccentTone = 'primary' | 'secondary'
 
 export type SocialIconKey = 'github' | 'linkedin' | 'twitter' | 'mail' | 'globe'
 
@@ -22,7 +22,7 @@ export interface ProjectItem {
   metric: string
   liveUrl?: string
   repoUrl?: string
-  accent: AccentColor
+  accent: AccentTone
   featured?: boolean
 }
 
@@ -34,14 +34,14 @@ export interface ExperienceItem {
   location: string
   summary: string
   highlights: string[]
-  accent: AccentColor
+  accent: AccentTone
 }
 
 export interface SkillGroup {
   id: string
   title: string
   description: string
-  accent: AccentColor
+  accent: AccentTone
   items: string[]
 }
 
@@ -95,7 +95,7 @@ export interface PortfolioContent {
     quickStats: {
       value: string
       label: string
-      accent: AccentColor
+      accent: AccentTone
     }[]
     education: {
       degree: string
@@ -161,11 +161,11 @@ export interface PortfolioContent {
  */
 export const content: PortfolioContent = {
   meta: {
-    title: 'S. Vidya Sagar — Full Stack Developer & AI Voice Engineer',
+    title: 'S. Vidya Sagar — Full Stack Developer',
     description:
       'M.Sc Computer Science student building responsive web apps and AI-powered tools.',
     brandMark: 'VS',
-    brandName: 'vidya.sagar',
+    brandName: 'S. Vidya Sagar',
   },
 
   navigation: {
@@ -176,24 +176,24 @@ export const content: PortfolioContent = {
       { label: 'Skills', href: '#skills' },
       { label: 'Contact', href: '#contact' },
     ],
-    ctaLabel: 'Let’s Talk',
+    ctaLabel: 'Contact',
     ctaHref: '#contact',
   },
 
   hero: {
-    availabilityBadge: 'Open to Internships & Full Stack / AI Roles',
-    greeting: 'Hello, I’m',
+    availabilityBadge: 'Open to Internships & Full Stack Roles',
+    greeting: 'Portfolio · 2026',
     name: 'S. Vidya Sagar',
-    role: 'Full Stack Developer & AI Voice Engineer',
+    role: 'Full Stack Developer',
     roles: [
       'Full Stack Developer',
-      'AI Voice Engineer',
-      'Tamil-first TTS Builder',
+      'MERN & SQL Builder',
+      'Applied AI Developer',
     ],
     headlinePrefix: 'Building web apps &',
-    headlineHighlight: 'AI voice tools.',
+    headlineHighlight: 'AI-powered tools.',
     description:
-      'M.Sc Computer Science student building responsive web apps and AI-powered tools—from full-stack MERN and SQL platforms to bilingual Tamil + English real-time speech systems.',
+      'M.Sc Computer Science student based in Chennai building responsive web applications, RESTful backends, and practical AI tools.',
     primaryCta: {
       label: 'View Projects',
       href: '#projects',
@@ -205,7 +205,7 @@ export const content: PortfolioContent = {
     },
     scrollHint: 'Scroll to explore',
     stats: [
-      { value: '5+', label: 'Featured Builds' },
+      { value: '4', label: 'Featured Projects' },
       { value: '2', label: 'Edunet Internships' },
       { value: '8.0', label: 'M.Sc CGPA' },
     ],
@@ -214,15 +214,15 @@ export const content: PortfolioContent = {
   about: {
     eyebrow: '01 / About',
     displayName: 'S. Vidya Sagar',
-    heading: 'Full Stack Developer & AI Voice Engineer',
-    bio: 'M.Sc Computer Science student building responsive web apps and AI-powered tools—from full-stack MERN and SQL platforms to bilingual Tamil-first real-time speech systems.',
-    cardTitle: 'Snapshot',
-    cardSubtitle: 'Builder Telemetry',
+    heading: 'Full Stack Developer & M.Sc Computer Science Student',
+    bio: 'M.Sc Computer Science student building responsive web apps and AI-powered tools. I work across full-stack JavaScript with React, Node.js, Express, MongoDB, and SQL alongside Python-based AI workflows.',
+    cardTitle: 'Overview',
+    cardSubtitle: 'Profile Snapshot',
     quickStats: [
-      { value: 'M.Sc CS', label: 'DG Vaishnav College', accent: 'cyan' },
-      { value: '2 internships', label: 'Edunet Foundation', accent: 'violet' },
-      { value: '5+ projects', label: 'Full Stack & AI', accent: 'cyan' },
-      { value: 'Chennai', label: 'Tamil Nadu, India', accent: 'violet' },
+      { value: 'M.Sc CS', label: 'DG Vaishnav College', accent: 'primary' },
+      { value: '2 internships', label: 'Edunet Foundation', accent: 'secondary' },
+      { value: '4 projects', label: 'Web & Applied AI', accent: 'primary' },
+      { value: 'Chennai', label: 'Tamil Nadu, India', accent: 'secondary' },
     ],
     education: [
       {
@@ -242,9 +242,9 @@ export const content: PortfolioContent = {
 
   projects: {
     eyebrow: '02 / Selected Work',
-    heading: 'Featured projects',
+    heading: 'Projects',
     subheading:
-      'Full-stack web applications, interactive React tools, and multilingual AI voice systems.',
+      'Full-stack web applications, React workflows, and applied AI tools.',
     filterAllLabel: 'All',
     liveLabel: 'Live Demo',
     repoLabel: 'GitHub',
@@ -252,10 +252,10 @@ export const content: PortfolioContent = {
       {
         id: 'dream-fitness-ai-voice-coach',
         title: 'Dream Fitness AI Voice Coach',
-        category: 'AI & Voice',
+        category: 'AI & Web App',
         year: '2026',
         summary:
-          'Bilingual Tamil + English AI fitness voice coach combining Whisper transcription with Indic Parler-TTS synthesis, deployed across PyTorch, Gradio, Hugging Face Spaces, and a React + Vite frontend.',
+          'Bilingual Tamil and English fitness voice coach integrating Whisper transcription and Indic Parler-TTS with PyTorch, Gradio, Hugging Face Spaces, and a React + Vite frontend.',
         tags: [
           'Indic Parler-TTS',
           'Whisper',
@@ -264,22 +264,9 @@ export const content: PortfolioContent = {
           'HF Spaces',
           'React + Vite',
         ],
-        metric: 'Bilingual Tamil + English TTS',
+        metric: 'Bilingual Tamil + English',
         repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'cyan',
-        featured: true,
-      },
-      {
-        id: 'dakini-ai',
-        title: 'Dakini AI',
-        category: 'AI & Voice',
-        year: '2026',
-        summary:
-          'India-focused voice agent platform engineered for low-latency, Tamil-first real-time text-to-speech conversations and regional accessibility.',
-        tags: ['Voice Agents', 'Tamil-First TTS', 'Real-Time AI', 'Python'],
-        metric: 'Tamil-first real-time TTS',
-        repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'violet',
+        accent: 'primary',
         featured: true,
       },
       {
@@ -288,11 +275,11 @@ export const content: PortfolioContent = {
         category: 'Frontend / AI UI',
         year: '2025',
         summary:
-          'Interactive React image editing workflow designed for streamlined visual masking, previewing, and responsive browser-side editing.',
+          'Interactive React image editing workflow designed for streamlined visual masking, live previewing, and responsive browser-side editing.',
         tags: ['React', 'JavaScript', 'CSS', 'Image Workflow'],
-        metric: 'Interactive React workflow',
+        metric: 'React image workflow',
         repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'cyan',
+        accent: 'secondary',
       },
       {
         id: 'turf-booking-site',
@@ -300,11 +287,11 @@ export const content: PortfolioContent = {
         category: 'Full Stack Web',
         year: '2025',
         summary:
-          'End-to-end sports turf reservation web application featuring slot availability checks, booking management, and a relational database backend.',
+          'End-to-end sports turf reservation web application featuring slot availability checks, booking management, and a relational SQL backend.',
         tags: ['HTML', 'CSS', 'JavaScript', 'Express', 'SQL'],
-        metric: 'Express + SQL booking engine',
+        metric: 'Express + SQL backend',
         repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'violet',
+        accent: 'primary',
       },
       {
         id: 'notepad-mern',
@@ -314,18 +301,18 @@ export const content: PortfolioContent = {
         summary:
           'Full-stack MERN CRUD notes application enabling users to create, organize, update, and delete notes via RESTful APIs.',
         tags: ['MongoDB', 'Express', 'React', 'Node.js', 'REST APIs'],
-        metric: 'Full MERN CRUD architecture',
+        metric: 'MERN CRUD architecture',
         repoUrl: 'https://github.com/SAGARVIDYA',
-        accent: 'cyan',
+        accent: 'secondary',
       },
     ],
   },
 
   experience: {
     eyebrow: '03 / Experience',
-    heading: 'Internships & hands-on engineering',
+    heading: 'Internships',
     subheading:
-      'Building cloud-backed AI assistants and full-stack web deliverables through industry internships.',
+      'Hands-on engineering across cloud AI tooling and responsive web development.',
     items: [
       {
         id: 'edunet-emerging-tech-2026',
@@ -334,12 +321,12 @@ export const content: PortfolioContent = {
         period: 'Aug – Sep 2026',
         location: 'IBM Cloud / Remote',
         summary:
-          'Explored and applied Agentic AI, Cybersecurity, and Quantum Computing concepts on IBM Cloud while shipping an applied retrieval-augmented product.',
+          'Worked on Agentic AI, Cybersecurity, and Quantum Computing on IBM Cloud, and built EduSimply, a RAG-based educational assistant.',
         highlights: [
           'Built EduSimply, a RAG-based educational assistant designed to surface accurate study answers from structured learning material.',
-          'Worked with Agentic AI workflows, Cybersecurity fundamentals, and Quantum Computing tooling on IBM Cloud.',
+          'Explored Agentic AI workflows, Cybersecurity fundamentals, and Quantum Computing tooling on IBM Cloud.',
         ],
-        accent: 'cyan',
+        accent: 'primary',
       },
       {
         id: 'edunet-web-dev-2025',
@@ -348,36 +335,36 @@ export const content: PortfolioContent = {
         period: 'Aug – Sep 2025',
         location: 'Remote',
         summary:
-          'Designed and built responsive web interfaces and frontend workflows following modern HTML, CSS, JavaScript, and React practices.',
+          'Designed and built responsive web interfaces and frontend workflows using HTML, CSS, JavaScript, and modern version control.',
         highlights: [
           'Developed clean, mobile-friendly layouts and interactive UI components tested across screen sizes.',
-          'Collaborated using Git and GitHub version control workflows to deliver milestone-based web builds.',
+          'Collaborated using Git and GitHub workflows to deliver milestone-based web builds.',
         ],
-        accent: 'violet',
+        accent: 'secondary',
       },
     ],
   },
 
   skills: {
-    eyebrow: '04 / Capabilities',
-    heading: 'Technical skills & stack',
+    eyebrow: '04 / Skills',
+    heading: 'Technical stack',
     subheading:
-      'Core languages, web frameworks, databases, and developer tools I use to ship projects.',
+      'Core languages, web frameworks, databases, and developer tools.',
     groups: [
       {
         id: 'frontend-ui',
         title: 'Frontend & Languages',
         description:
-          'Building responsive user interfaces, interactive components, and AI scripting pipelines.',
-        accent: 'cyan',
+          'Building responsive interfaces, component architectures, and Python automation.',
+        accent: 'primary',
         items: ['HTML', 'CSS', 'JavaScript', 'Python', 'React', 'Bootstrap'],
       },
       {
         id: 'backend-databases',
         title: 'Backend & Databases',
         description:
-          'Designing RESTful services, server logic, and structured or document data models.',
-        accent: 'violet',
+          'Designing RESTful APIs, server-side logic, and relational or document schemas.',
+        accent: 'secondary',
         items: ['Node', 'Express', 'REST APIs', 'SQL', 'MongoDB'],
       },
       {
@@ -385,7 +372,7 @@ export const content: PortfolioContent = {
         title: 'Developer Tools',
         description:
           'Version control, API verification, and collaborative software delivery.',
-        accent: 'cyan',
+        accent: 'primary',
         items: ['Git', 'GitHub', 'Postman'],
       },
     ],
@@ -393,9 +380,9 @@ export const content: PortfolioContent = {
 
   contact: {
     eyebrow: '05 / Contact',
-    heading: 'Let’s connect & build',
+    heading: 'Get in touch',
     subheading:
-      'Looking for a Full Stack Developer or AI Voice Engineer for internships, freelance builds, or full-time opportunities? Reach out anytime.',
+      'Open to internships, full-stack projects, and software engineering opportunities.',
     email: 'vsagar71004@gmail.com',
     location: 'Chennai, India',
     responseTime: 'Typically responds within 24 hours',
@@ -406,11 +393,11 @@ export const content: PortfolioContent = {
       namePlaceholder: 'Your name',
       emailLabel: 'Email Address',
       emailPlaceholder: 'you@example.com',
-      messageLabel: 'Project or Message',
+      messageLabel: 'Message',
       messagePlaceholder:
         'Share details about your role, project idea, or collaboration...',
       submitLabel: 'Send Message',
-      successTitle: 'Message ready!',
+      successTitle: 'Message ready',
       successMessage:
         'Thanks for reaching out. You can also email me directly at vsagar71004@gmail.com for the fastest reply.',
       resetLabel: 'Send another note',
@@ -439,7 +426,7 @@ export const content: PortfolioContent = {
 
   footer: {
     copyright: '© 2026 S. Vidya Sagar. All rights reserved.',
-    tagline: 'Built with React, TypeScript, Three.js, GSAP & Tailwind CSS.',
+    tagline: 'Built with React, TypeScript & Tailwind CSS.',
     backToTopLabel: 'Back to top',
   },
 }

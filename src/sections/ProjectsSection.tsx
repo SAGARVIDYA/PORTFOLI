@@ -52,8 +52,8 @@ export function ProjectsSection() {
                 onClick={() => setActiveCategory(category)}
                 className={`rounded-full border px-4 py-1.5 text-xs font-medium transition ${
                   isSelected
-                    ? 'border-cyan-400/60 bg-cyan-400/15 text-cyan-200 shadow-[0_0_20px_-6px_rgba(34,211,238,0.6)]'
-                    : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25 hover:text-white'
+                    ? 'border-zinc-200 bg-zinc-100 text-zinc-950'
+                    : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25 hover:text-white'
                 }`}
               >
                 {category}
