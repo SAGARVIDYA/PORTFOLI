@@ -319,6 +319,10 @@ export function askPortfolioAI(rawQuery: string): AIResponse {
       'resume',
       'cv',
       'reach',
+      'whatsapp',
+      'phone',
+      'number',
+      'call',
     ])
   ) {
     if (matchesAny(q, ['resume', 'cv'])) {
@@ -338,7 +342,7 @@ export function askPortfolioAI(rawQuery: string): AIResponse {
     }
 
     return {
-      answer: `**Contact & Availability:**\n• **Email:** ${content.contact.email}\n• **Location:** ${content.contact.location}\n• **Status:** ${content.hero.availabilityBadge}\n• **GitHub:** github.com/SAGARVIDYA\n• **LinkedIn:** linkedin.com/in/vidya-sagar-s-879673281`,
+      answer: `**Contact & Availability:**\n• **Email:** ${content.contact.email}\n• **WhatsApp:** +91 6381099846\n• **Location:** ${content.contact.location}\n• **Status:** ${content.hero.availabilityBadge}\n• **GitHub:** github.com/SAGARVIDYA\n• **LinkedIn:** linkedin.com/in/vidya-sagar-s-879673281`,
       followUps: [
         'Download resume',
         'Why hire Vidya Sagar?',

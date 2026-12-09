@@ -2,7 +2,7 @@ export type AccentTone = 'gold' | 'crimson'
 
 export type ActionPhase = 'walking' | 'sitting' | 'coding' | 'achieved'
 
-export type SocialIconKey = 'github' | 'linkedin' | 'mail' | 'globe'
+export type SocialIconKey = 'github' | 'linkedin' | 'mail' | 'whatsapp' | 'globe'
 
 export interface NavLink {
   label: string
@@ -559,6 +559,12 @@ export const content: PortfolioContent = {
         handle: 'vsagar71004@gmail.com',
         href: 'mailto:vsagar71004@gmail.com',
         icon: 'mail',
+      },
+      {
+        label: 'WhatsApp',
+        handle: '+91 6381099846',
+        href: 'https://wa.me/916381099846',
+        icon: 'whatsapp',
       },
     ],
   },

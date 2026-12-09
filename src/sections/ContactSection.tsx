@@ -8,6 +8,7 @@ import {
   Code2,
   Copy,
   Mail,
+  MessageCircle,
 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { content, type SocialIconKey } from '../data/content'
@@ -16,6 +17,7 @@ const socialIconMap: Record<SocialIconKey, typeof Code2> = {
   github: Code2,
   linkedin: Briefcase,
   mail: Mail,
+  whatsapp: MessageCircle,
   globe: ArrowUpRight,
 }
 
