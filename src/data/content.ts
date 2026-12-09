@@ -182,6 +182,34 @@ export interface PortfolioContent {
     tagline: string
     backToTopLabel: string
   }
+  voiceDemo: {
+    projectId: string
+    badgeLabel: string
+    heading: string
+    subtitle: string
+    reopenPillLabel: string
+    caseStudyLabel: string
+    closeLabel: string
+    chips: string[]
+    languages: {
+      ta: {
+        label: string
+        src: string
+        avatar: string
+        coachLabel: string
+      }
+      en: {
+        label: string
+        src: string
+        avatar: string
+        coachLabel: string
+      }
+    }
+    captions: {
+      ta: string
+      en: string
+    }
+  }
 }
 
 /**
@@ -368,6 +396,7 @@ export const content: PortfolioContent = {
         ],
         tags: ['HTML/CSS', 'JavaScript', 'Express', 'SQL'],
         metric: 'Express + SQL',
+        image: '/projects/turf-booking.jpg',
         repoUrl: 'https://github.com/SAGARVIDYA',
         theme: 'burgundy',
       },
@@ -538,5 +567,34 @@ export const content: PortfolioContent = {
     copyright: '© 2026 S. Vidya Sagar. All rights reserved.',
     tagline: 'Built with React, Three.js, GSAP & Tailwind CSS.',
     backToTopLabel: 'Back to top',
+  },
+
+  voiceDemo: {
+    projectId: 'dream-fitness-ai-voice-coach',
+    badgeLabel: 'Dream Fitness AI Voice Coach',
+    heading: 'Hold on a second...',
+    subtitle: 'Hear what I built: a bilingual AI voice coach.',
+    reopenPillLabel: 'Hear my work',
+    caseStudyLabel: 'See the case study',
+    closeLabel: 'Close',
+    chips: ['10 coach personas', 'Tamil + English', '44.1 kHz'],
+    languages: {
+      ta: {
+        label: 'தமிழ் Tamil',
+        src: '/audio/dream-fitness-sample.wav',
+        avatar: '/audio/coach-male.jpg',
+        coachLabel: 'Tamil Coach',
+      },
+      en: {
+        label: 'English',
+        src: '/audio/dream-fitness-english.wav',
+        avatar: '/audio/coach-female.jpg',
+        coachLabel: 'English Coach',
+      },
+    },
+    captions: {
+      ta: '',
+      en: '',
+    },
   },
 }

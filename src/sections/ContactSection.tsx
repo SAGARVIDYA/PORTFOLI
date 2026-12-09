@@ -20,7 +20,9 @@ const socialIconMap: Record<SocialIconKey, typeof Code2> = {
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
@@ -35,18 +37,71 @@ export function ContactSection() {
     }
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${name.trim() || 'Visitor'}`,
+    )
+    const body = encodeURIComponent(
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`,
+    )
+    return `mailto:${content.contact.email}?subject=${subject}&body=${body}`
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    if (!name.trim() || !email.trim() || !message.trim() || submitting) {
       return
     }
-    setSubmitted(true)
+
+    setSubmitting(true)
+    setErrorMsg(null)
+
+    const formspreeId = import.meta.env.VITE_FORMSPREE_ID as string | undefined
+    const endpoint = formspreeId
+      ? `https://formspree.io/f/${formspreeId}`
+      : `https://formsubmit.co/ajax/${content.contact.email}`
+
+    const payload = formspreeId
+      ? { name: name.trim(), email: email.trim(), message: message.trim() }
+      : {
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          _subject: `Portfolio message from ${name.trim()}`,
+          _replyto: email.trim(),
+          _template: 'table',
+          _captcha: 'false',
+        }
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+
+      if (!response.ok) {
+        throw new Error(`Request failed (${response.status})`)
+      }
+
+      setSubmitted(true)
+    } catch {
+      setErrorMsg(
+        `Could not send automatically right now. Please click "Open in Email App" below or email ${content.contact.email} directly.`,
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const handleReset = () => {
     setName('')
     setEmail('')
     setMessage('')
+    setErrorMsg(null)
     setSubmitted(false)
   }
 
@@ -55,7 +110,6 @@ export function ContactSection() {
       id="contact"
       className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-8 pb-24 sm:px-6 lg:px-8 lg:pb-28"
     >
-      {/* Crimson-to-Oxblood Gold-Bordered Contact Banner (matches Image 4!) */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -127,10 +181,11 @@ export function ContactSection() {
                   <Check className="h-5 w-5" />
                 </div>
                 <h3 className="font-serif-display mt-4 text-2xl font-bold text-white">
-                  {content.contact.form.successTitle}
+                  Message sent!
                 </h3>
                 <p className="mt-2 text-sm text-[#e4d3cd]">
-                  {content.contact.form.successMessage}
+                  Your note has been delivered to {content.contact.email}. Thank
+                  you for reaching out!
                 </p>
                 <button
                   type="button"
@@ -176,13 +231,34 @@ export function ContactSection() {
                   className="w-full rounded-xl border border-[#d4a23f]/25 bg-[#0c0406]/80 px-4 py-3 text-sm text-white placeholder-[#9e8a84] transition outline-none focus:border-[#f3d57a] focus:ring-2 focus:ring-[#f3d57a]/20"
                 />
 
-                <button
-                  type="submit"
-                  className="btn-gold inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-bold transition"
-                >
-                  {content.contact.form.submitLabel}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                {errorMsg && (
+                  <p className="rounded-xl border border-[#e11d48]/50 bg-[#2a0712]/90 px-3.5 py-2 text-xs text-rose-100">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="btn-gold inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-bold transition disabled:opacity-60"
+                  >
+                    {submitting
+                      ? 'Sending...'
+                      : content.contact.form.submitLabel}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+
+                  {errorMsg && (
+                    <a
+                      href={buildMailtoHref()}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a23f]/50 bg-black/35 px-5 py-3 text-xs font-semibold text-[#f3d57a] transition hover:border-[#f3d57a]"
+                    >
+                      <Mail className="h-3.5 w-3.5" />
+                      Open in Email App
+                    </a>
+                  )}
+                </div>
               </form>
             )}
           </div>

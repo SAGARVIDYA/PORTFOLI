@@ -6,6 +6,7 @@ import { MagicCursor } from './components/MagicCursor'
 import { Navbar } from './components/Navbar'
 import { PageLoader } from './components/PageLoader'
 import { ScrollProgressBeam } from './components/ScrollProgressBeam'
+import { VoicePopup } from './components/VoicePopup'
 import { content } from './data/content'
 import { useLenis } from './hooks/useLenis'
 import { AboutSection } from './sections/AboutSection'
@@ -99,6 +100,7 @@ export function App() {
         </motion.main>
         <Footer />
         <AskAIDrawer />
+        <VoicePopup />
       </div>
     </MotionConfig>
   )

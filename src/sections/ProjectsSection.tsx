@@ -6,6 +6,7 @@ import { SectionHeader } from '../components/SectionHeader'
 import { content, type ProjectItem } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { triggerAskAI } from '../utils/askAIEvent'
+import { subscribeOpenCaseStudy } from '../utils/audioEvents'
 
 export function ProjectsSection() {
   const projects = content.projects.items
@@ -64,6 +65,19 @@ export function ProjectsSection() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [lightboxProject, modalOpen])
+
+  // Open a project's case study modal when triggered from VoicePopup
+  useEffect(() => {
+    return subscribeOpenCaseStudy((projectId) => {
+      const idx = projects.findIndex((p) => p.id === projectId)
+      if (idx !== -1) {
+        setIsAudioPlaying(false)
+        setActiveIndex(idx)
+        setLightboxProject(null)
+        setModalOpen(true)
+      }
+    })
+  }, [projects])
 
   const getPosition = (
     idx: number,

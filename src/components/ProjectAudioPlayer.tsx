@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion'
 import { Pause, Play, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { type ProjectAudioSample } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import { notifyAudioStart, subscribeAudioStart } from '../utils/audioEvents'
 
 interface ProjectAudioPlayerProps {
   src: string
@@ -10,7 +10,10 @@ interface ProjectAudioPlayerProps {
   onPlayStateChange?: (playing: boolean) => void
 }
 
-const WAVEFORM_HEIGHTS = [42, 85, 58, 100, 68, 90, 48]
+const BAR_COUNT = 24
+const STATIC_PROFILE = Array.from({ length: BAR_COUNT }, (_, i) =>
+  Math.round(30 + Math.sin(i * 0.65) * 20 + ((i * 19) % 24)),
+)
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) {
@@ -36,6 +39,11 @@ export function ProjectAudioPlayer({
   const [duration, setDuration] = useState(0)
 
   const audioRef = useRef<HTMLAudioElement>(null)
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const analyserRef = useRef<AnalyserNode | null>(null)
+  const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null)
+  const barRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const rafRef = useRef<number>(0)
 
   // Verify the audio file actually exists and isn't an HTML SPA rewrite fallback
   useEffect(() => {
@@ -62,6 +70,16 @@ export function ProjectAudioPlayer({
     }
   }, [activeSrc])
 
+  // Single-audio mutex: pause card player if VoicePopup starts playing
+  useEffect(() => {
+    return subscribeAudioStart('project-card', () => {
+      if (audioRef.current) {
+        audioRef.current.pause()
+      }
+      setIsPlaying(false)
+    })
+  }, [])
+
   useEffect(() => {
     onPlayStateChange?.(isPlaying)
   }, [isPlaying, onPlayStateChange])
@@ -75,8 +93,93 @@ export function ProjectAudioPlayer({
     audio.currentTime = 0
   }, [activeSrc])
 
+  // Real Web Audio AnalyserNode waveform when playing, gentle breathing when idle, static when reduced motion
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      barRefs.current.forEach((bar, i) => {
+        if (bar) {
+          bar.style.height = `${STATIC_PROFILE[i]}%`
+        }
+      })
+      return
+    }
+
+    let running = true
+    const freqBuffer = analyserRef.current
+      ? new Uint8Array(analyserRef.current.frequencyBinCount)
+      : null
+
+    const animate = (now: number) => {
+      if (!running) {
+        return
+      }
+      const analyser = analyserRef.current
+      if (isPlaying && analyser && freqBuffer) {
+        analyser.getByteFrequencyData(freqBuffer)
+        const step = Math.max(1, Math.floor(freqBuffer.length / BAR_COUNT))
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const val = freqBuffer[Math.min(freqBuffer.length - 1, i * step)] ?? 0
+          const pct = Math.max(20, Math.min(100, 18 + (val / 255) * 82))
+          const bar = barRefs.current[i]
+          if (bar) {
+            bar.style.height = `${pct}%`
+          }
+        }
+      } else {
+        const t = now * 0.0024
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const wave = Math.sin(t + i * 0.42) * 14 + 34
+          const bar = barRefs.current[i]
+          if (bar) {
+            bar.style.height = `${wave}%`
+          }
+        }
+      }
+      rafRef.current = window.requestAnimationFrame(animate)
+    }
+
+    rafRef.current = window.requestAnimationFrame(animate)
+    return () => {
+      running = false
+      window.cancelAnimationFrame(rafRef.current)
+    }
+  }, [isPlaying, prefersReducedMotion])
+
+  // Clean up AudioContext on unmount
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        void audioCtxRef.current.close()
+      }
+      audioCtxRef.current = null
+      analyserRef.current = null
+      sourceNodeRef.current = null
+    }
+  }, [])
+
   if (isAvailable !== true) {
     return null
+  }
+
+  const ensureWebAudio = async (audio: HTMLAudioElement) => {
+    if (typeof window === 'undefined' || !window.AudioContext) {
+      return
+    }
+    if (!audioCtxRef.current) {
+      const ctx = new window.AudioContext()
+      const analyser = ctx.createAnalyser()
+      analyser.fftSize = 128
+      analyser.smoothingTimeConstant = 0.78
+      const source = ctx.createMediaElementSource(audio)
+      source.connect(analyser)
+      analyser.connect(ctx.destination)
+      audioCtxRef.current = ctx
+      analyserRef.current = analyser
+      sourceNodeRef.current = source
+    }
+    if (audioCtxRef.current.state === 'suspended') {
+      await audioCtxRef.current.resume()
+    }
   }
 
   const togglePlay = async (event: MouseEvent<HTMLButtonElement>) => {
@@ -91,6 +194,8 @@ export function ProjectAudioPlayer({
       setIsPlaying(false)
     } else {
       try {
+        notifyAudioStart('project-card')
+        await ensureWebAudio(audio)
         await audio.play()
         setIsPlaying(true)
       } catch {
@@ -169,7 +274,28 @@ export function ProjectAudioPlayer({
         )}
       </div>
 
-      {/* Controls + Waveform + Progress */}
+      {/* Live 24-bar Analyser Waveform */}
+      <div
+        aria-hidden="true"
+        className="mb-2.5 flex h-7 items-center justify-between gap-[2px] rounded-xl border border-white/10 bg-black/30 px-2.5 py-1"
+      >
+        {STATIC_PROFILE.map((heightPct, idx) => (
+          <span
+            key={idx}
+            ref={(el) => {
+              barRefs.current[idx] = el
+            }}
+            className={`w-[2.5px] rounded-full transition-colors duration-200 ${
+              isPlaying
+                ? 'bg-gradient-to-t from-[#e11d48] to-[#f3d57a]'
+                : 'bg-[#d4a23f]/55'
+            }`}
+            style={{ height: `${heightPct}%` }}
+          />
+        ))}
+      </div>
+
+      {/* Controls + Progress */}
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -184,7 +310,6 @@ export function ProjectAudioPlayer({
           )}
         </button>
 
-        {/* Progress Bar */}
         <div className="min-w-0 flex-1">
           <div
             role="progressbar"
@@ -203,39 +328,6 @@ export function ProjectAudioPlayer({
             <span>{formatTime(currentTime)}</span>
             <span>{formatTime(duration)}</span>
           </div>
-        </div>
-
-        {/* Small Animated Waveform */}
-        <div
-          aria-hidden="true"
-          className="flex h-6 shrink-0 items-center gap-[3px]"
-        >
-          {WAVEFORM_HEIGHTS.map((heightPct, idx) => (
-            <motion.span
-              key={idx}
-              animate={
-                isPlaying && !prefersReducedMotion
-                  ? {
-                      scaleY: [0.35, 1, 0.45, 0.9, 0.35],
-                    }
-                  : { scaleY: 0.45 }
-              }
-              transition={
-                isPlaying && !prefersReducedMotion
-                  ? {
-                      duration: 0.75 + (idx % 3) * 0.16,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                      delay: idx * 0.08,
-                    }
-                  : { duration: 0.2 }
-              }
-              className={`w-[2.5px] origin-center rounded-full ${
-                isPlaying ? 'bg-[#f3d57a]' : 'bg-[#d4a23f]/55'
-              }`}
-              style={{ height: `${heightPct}%` }}
-            />
-          ))}
         </div>
       </div>
     </div>
