@@ -124,7 +124,7 @@ export function askPortfolioAI(rawQuery: string): AIResponse {
       answer: `${content.hero.fullName} completed **2 internships at Edunet Foundation**:\n\n${expText}`,
       followUps: [
         'Tell me about his projects',
-        'What is his education & CGPA?',
+        'What is his education?',
         'How can I contact him?',
       ],
       action: { label: 'Jump to Experience', href: '#experience' },
@@ -157,14 +157,12 @@ export function askPortfolioAI(rawQuery: string): AIResponse {
     }
   }
 
-  // 4. Education / College / CGPA
+  // 4. Education / College
   if (
     matchesAny(q, [
       'education',
       'college',
       'degree',
-      'cgpa',
-      'gpa',
       'study',
       'studying',
       'msc',
@@ -176,10 +174,7 @@ export function askPortfolioAI(rawQuery: string): AIResponse {
     ])
   ) {
     const eduList = content.about.education
-      .map(
-        (e) =>
-          `• **${e.degree}** — ${e.institution} (${e.period}) · **${e.score}**`,
-      )
+      .map((e) => `• **${e.degree}** — ${e.institution} (${e.period})`)
       .join('\n')
     return {
       answer: `Academic background:\n\n${eduList}`,
@@ -315,7 +310,7 @@ export function askPortfolioAI(rawQuery: string): AIResponse {
     ])
   ) {
     return {
-      answer: `**${content.hero.fullName}** is an **M.Sc Computer Science** student (CGPA 8.0) at DG Vaishnav College in **Chennai, India**, working as a **${content.hero.role}**.\n\n• **2 Internships** at Edunet Foundation (built **EduSimply** RAG assistant on IBM Cloud + responsive web apps)\n• **4 Featured Projects** spanning MERN, SQL, React UI workflows, and bilingual Tamil+English AI voice coaching`,
+      answer: `**${content.hero.fullName}** is an **M.Sc Computer Science** student at DG Vaishnav College in **Chennai, India**, working as a **${content.hero.role}**.\n\n• **2 Internships** at Edunet Foundation (built **EduSimply** RAG assistant on IBM Cloud + responsive web apps)\n• **4 Featured Projects** spanning MERN, SQL, React UI workflows, and bilingual Tamil+English AI voice coaching`,
       followUps: [
         'Explore his projects',
         'What is his tech stack?',

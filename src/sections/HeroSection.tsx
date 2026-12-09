@@ -217,29 +217,29 @@ export function HeroSection() {
             <span>{activePhase.text}</span>
           </div>
 
-          <div className="card-crimson glow-card pointer-events-auto absolute top-14 -left-4 w-44 -rotate-3 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
-            <p className="font-mono text-xs font-bold text-white">
+          <div className="card-touch-crimson pointer-events-auto absolute top-14 -left-4 w-44 -rotate-3 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
+            <p className="font-mono text-xs font-bold text-[#f3d57a]">
               {content.hero.floatingCards[0]?.title}
             </p>
-            <p className="mt-0.5 text-[11px] text-rose-100/90">
+            <p className="mt-0.5 text-[11px] text-[#e5d5cf]">
               {content.hero.floatingCards[0]?.subtitle}
             </p>
           </div>
 
-          <div className="card-oxblood glow-card pointer-events-auto absolute right-0 -bottom-4 w-44 rotate-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
+          <div className="card-touch-crimson pointer-events-auto absolute right-0 -bottom-4 w-44 rotate-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
             <p className="font-mono text-xs font-bold text-[#f3d57a]">
               {content.hero.floatingCards[1]?.title}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#cbbab5]">
+            <p className="mt-0.5 text-[11px] text-[#e5d5cf]">
               {content.hero.floatingCards[1]?.subtitle}
             </p>
           </div>
 
-          <div className="card-oxblood glow-card pointer-events-auto absolute -bottom-4 left-2 w-44 -rotate-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
+          <div className="card-touch-crimson pointer-events-auto absolute -bottom-4 left-2 w-44 -rotate-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md hover:rotate-0">
             <p className="font-mono text-xs font-bold text-[#f3d57a]">
               {content.hero.floatingCards[2]?.title}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#cbbab5]">
+            <p className="mt-0.5 text-[11px] text-[#e5d5cf]">
               {content.hero.floatingCards[2]?.subtitle}
             </p>
           </div>

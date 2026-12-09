@@ -46,11 +46,10 @@ export function SkillsSection() {
         subheading={content.skills.subheading}
       />
 
-      {/* Alternating Crimson & Oxblood 3D Cards with 3D Animated Icons (matches Image 4!) */}
+      {/* Uniform Dark 3D Cards that smoothly transform to Crimson Red on hover/touch */}
       <div className="mt-12 grid grid-cols-2 gap-4 [perspective:1100px] sm:grid-cols-3 lg:grid-cols-4">
         {content.skills.cards.map((skill, index) => {
           const Icon = skillIconMap[skill.iconKey]
-          const isCrimson = skill.variant === 'crimson'
 
           return (
             <motion.div
@@ -64,9 +63,7 @@ export function SkillsSection() {
                   ? undefined
                   : { rotateX: 8, rotateY: -8, y: -6, scale: 1.02 }
               }
-              className={`glow-card group relative overflow-hidden rounded-2xl p-5 [transform-style:preserve-3d] ${
-                isCrimson ? 'card-crimson' : 'card-oxblood'
-              }`}
+              className="card-touch-crimson group relative cursor-pointer overflow-hidden rounded-2xl p-5 [transform-style:preserve-3d]"
             >
               {/* Gold capsule top marker + 3D floating animated icon */}
               <div className="flex items-center justify-between gap-2">
@@ -86,24 +83,16 @@ export function SkillsSection() {
                           ease: 'linear',
                         }
                   }
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl border [transform-style:preserve-3d] ${
-                    isCrimson
-                      ? 'border-white/25 bg-black/20 text-[#f3d57a]'
-                      : 'border-[#d4a23f]/35 bg-[#1d080f] text-[#f3d57a]'
-                  }`}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4a23f]/35 bg-[#16050a]/75 text-[#f3d57a] [transform-style:preserve-3d]"
                 >
                   <Icon className="h-4 w-4" />
                 </motion.div>
               </div>
 
-              <h3
-                className={`font-serif-display mt-5 text-xl font-bold sm:text-2xl ${
-                  isCrimson ? 'text-white' : 'text-[#f3d57a]'
-                }`}
-              >
+              <h3 className="font-serif-display mt-5 text-xl font-bold text-[#f3d57a] transition-colors group-hover:text-white sm:text-2xl">
                 {skill.name}
               </h3>
-              <p className="mt-1 font-mono text-[11px] text-[#e5d5cf]/80">
+              <p className="mt-1 font-mono text-[11px] text-[#e5d5cf]/85">
                 {skill.category}
               </p>
             </motion.div>

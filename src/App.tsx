@@ -47,10 +47,35 @@ export function App() {
     [],
   )
 
+  const handleGlobalTap = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    const tappedCard = (event.target as HTMLElement | null)?.closest(
+      '.card-touch-crimson',
+    ) as HTMLElement | null
+
+    document
+      .querySelectorAll('.card-touch-crimson[data-touched="true"]')
+      .forEach((el) => {
+        if (el !== tappedCard) {
+          el.removeAttribute('data-touched')
+        }
+      })
+
+    if (tappedCard && event.pointerType === 'touch') {
+      const nextState =
+        tappedCard.getAttribute('data-touched') === 'true' ? 'false' : 'true'
+      if (nextState === 'true') {
+        tappedCard.setAttribute('data-touched', 'true')
+      } else {
+        tappedCard.removeAttribute('data-touched')
+      }
+    }
+  }, [])
+
   return (
     <MotionConfig reducedMotion="user">
       <div
         onPointerMove={handleGlobalCardSpotlight}
+        onPointerDown={handleGlobalTap}
         className="relative min-h-screen overflow-x-clip text-[#f5ece6]"
       >
         <PageLoader onComplete={handleLoadComplete} />

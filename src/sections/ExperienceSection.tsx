@@ -49,25 +49,16 @@ export function ExperienceSection() {
       />
 
       <div className="relative mt-12 space-y-6 pl-6 before:absolute before:inset-y-2 before:left-[7px] before:w-[2px] before:bg-gradient-to-b before:from-[#f3d57a] before:via-[#e11d48] before:to-transparent sm:pl-10 sm:before:left-[11px]">
-        {content.experience.items.map((item, idx) => {
-          const isGold = idx === 0
-
-          return (
-            <article
-              key={item.id}
-              data-exp-item
-              className={`glow-card relative rounded-2xl p-6 transition hover:-translate-y-1 sm:p-7 ${
-                isGold ? 'card-oxblood' : 'card-crimson'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`absolute top-7 -left-[23px] h-3.5 w-3.5 rounded-full ring-4 ring-[#0a0406] sm:-left-[35px] ${
-                  isGold
-                    ? 'bg-[#f3d57a] shadow-[0_0_16px_rgba(243,213,122,0.9)]'
-                    : 'bg-[#e11d48] shadow-[0_0_16px_rgba(225,29,72,0.9)]'
-                }`}
-              />
+        {content.experience.items.map((item) => (
+          <article
+            key={item.id}
+            data-exp-item
+            className="card-touch-crimson relative cursor-pointer rounded-2xl p-6 transition hover:-translate-y-1 sm:p-7"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute top-7 -left-[23px] h-3.5 w-3.5 rounded-full bg-[#f3d57a] shadow-[0_0_16px_rgba(243,213,122,0.9)] ring-4 ring-[#0a0406] sm:-left-[35px]"
+            />
 
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
@@ -105,9 +96,8 @@ export function ExperienceSection() {
                   </li>
                 ))}
               </ul>
-            </article>
-          )
-        })}
+          </article>
+        ))}
       </div>
     </section>
   )

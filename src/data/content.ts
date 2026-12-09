@@ -112,7 +112,6 @@ export interface PortfolioContent {
       degree: string
       institution: string
       period: string
-      score: string
     }[]
   }
   projects: {
@@ -253,13 +252,11 @@ export const content: PortfolioContent = {
         degree: 'M.Sc Computer Science',
         institution: 'DG Vaishnav College',
         period: '2025 – 2027',
-        score: 'CGPA 8.0',
       },
       {
         degree: 'B.Sc Computer Science',
         institution: 'Ramakrishna Mission Vivekananda College',
         period: '2022 – 2025',
-        score: 'CGPA 7.6',
       },
     ],
   },

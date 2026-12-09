@@ -140,7 +140,6 @@ function FloatingGlassStatsCard() {
         <div className="mt-5 grid grid-cols-2 gap-3">
           {content.about.quickStats.map((stat, index) => {
             const Icon = statIcons[index % statIcons.length]
-            const isCrimson = index % 2 === 1
 
             return (
               <motion.div
@@ -152,15 +151,9 @@ function FloatingGlassStatsCard() {
                 whileHover={
                   prefersReducedMotion ? undefined : { y: -4, scale: 1.02 }
                 }
-                className={`glow-card min-w-0 rounded-2xl p-3.5 sm:p-4 ${
-                  isCrimson ? 'card-crimson' : 'card-oxblood'
-                }`}
+                className="card-touch-crimson min-w-0 cursor-pointer rounded-2xl p-3.5 sm:p-4"
               >
-                <Icon
-                  className={`h-4 w-4 ${
-                    isCrimson ? 'text-[#f3d57a]' : 'text-[#d4a23f]'
-                  }`}
-                />
+                <Icon className="h-4 w-4 text-[#f3d57a]" />
                 <div className="font-serif-display mt-2.5 truncate text-lg font-bold text-white sm:text-xl">
                   {stat.value}
                 </div>
@@ -219,18 +212,11 @@ export function AboutSection() {
                 whileHover={
                   prefersReducedMotion ? undefined : { y: -6, scale: 1.02 }
                 }
-                className={`glow-card rounded-2xl p-5 ${
-                  idx === 0 ? 'card-oxblood' : 'card-crimson'
-                }`}
+                className="card-touch-crimson cursor-pointer rounded-2xl p-5"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-medium tracking-wider text-[#f3d57a] uppercase">
-                    {edu.period}
-                  </span>
-                  <span className="rounded-full border border-[#f3d57a]/35 bg-black/25 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
-                    {edu.score}
-                  </span>
-                </div>
+                <span className="font-mono text-[11px] font-medium tracking-wider text-[#f3d57a] uppercase">
+                  {edu.period}
+                </span>
                 <p className="font-serif-display mt-2.5 text-lg font-bold text-white">
                   {edu.degree}
                 </p>
