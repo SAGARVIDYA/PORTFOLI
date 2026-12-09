@@ -19,6 +19,7 @@ export interface ProjectItem {
   highlights: string[]
   tags: string[]
   metric: string
+  image?: string
   liveUrl?: string
   repoUrl?: string
   theme: 'crimson' | 'gold' | 'amber' | 'burgundy'
@@ -281,6 +282,7 @@ export const content: PortfolioContent = {
         ],
         tags: ['Indic Parler-TTS', 'Whisper', 'PyTorch', 'React + Vite'],
         metric: 'Bilingual Tamil + English',
+        image: '/projects/dream-fitness.jpg',
         repoUrl: 'https://github.com/SAGARVIDYA',
         theme: 'gold',
       },
@@ -298,6 +300,7 @@ export const content: PortfolioContent = {
         ],
         tags: ['React', 'Node.js', 'MongoDB', 'Express'],
         metric: 'MERN CRUD App',
+        image: '/projects/notepad.png',
         repoUrl: 'https://github.com/SAGARVIDYA',
         theme: 'crimson',
       },
@@ -315,6 +318,7 @@ export const content: PortfolioContent = {
         ],
         tags: ['React', 'JavaScript', 'CSS', 'UI Workflow'],
         metric: 'Image Editing UI',
+        image: '/projects/facemask-ai.jpg',
         repoUrl: 'https://github.com/SAGARVIDYA',
         theme: 'amber',
       },

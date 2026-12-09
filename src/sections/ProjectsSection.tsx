@@ -196,10 +196,31 @@ export function ProjectsSection() {
                 type="button"
                 aria-label="Close case study"
                 onClick={() => setModalOpen(false)}
-                className="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d4a23f]/35 bg-[#1a070d] text-[#f3d57a] transition hover:border-[#f3d57a]"
+                className="absolute top-5 right-5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d4a23f]/45 bg-[#1a070d]/90 text-[#f3d57a] backdrop-blur-md transition hover:border-[#f3d57a]"
               >
                 <X className="h-4 w-4" />
               </button>
+
+              {activeProject.image && (
+                <motion.div
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { clipPath: 'inset(0 0 100% 0)', scale: 1.12 }
+                  }
+                  animate={{ clipPath: 'inset(0 0 0% 0)', scale: 1 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="mb-5 overflow-hidden rounded-2xl border border-[#d4a23f]/30 bg-[#0a0406]"
+                >
+                  <img
+                    src={activeProject.image}
+                    alt={`${activeProject.title} screenshot`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-48 w-full object-cover object-top sm:h-56"
+                  />
+                </motion.div>
+              )}
 
               <span className="font-mono text-[11px] tracking-[0.22em] text-[#d4a23f] uppercase">
                 {activeProject.category} · {activeProject.year}
