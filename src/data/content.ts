@@ -470,6 +470,14 @@ export const content: PortfolioContent = {
         image: '/certificates/scaler-react-js.jpg',
         tag: 'React · 10 Modules',
       },
+      {
+        id: 'scaler-javascript',
+        title: 'JavaScript Course — Certificate of Excellence',
+        issuer: 'Scaler Topics',
+        date: '20 May 2025',
+        image: '/certificates/scaler-javascript.jpg',
+        tag: 'JavaScript · 9 Modules',
+      },
     ],
   },
 
