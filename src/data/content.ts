@@ -55,6 +55,17 @@ export interface SkillCardItem {
     | 'bootstrap'
 }
 
+export interface CertificateItem {
+  id: string
+  title: string
+  issuer: string
+  date: string
+  credentialId?: string
+  verifyUrl?: string
+  image: string
+  tag: string
+}
+
 export interface SocialLink {
   label: string
   handle: string
@@ -134,6 +145,12 @@ export interface PortfolioContent {
     subheading: string
     cards: SkillCardItem[]
   }
+  certificates: {
+    eyebrow: string
+    heading: string
+    subheading: string
+    items: CertificateItem[]
+  }
   contact: {
     eyebrow: string
     heading: string
@@ -178,6 +195,7 @@ export const content: PortfolioContent = {
       { label: 'Projects', href: '#projects' },
       { label: 'Experience', href: '#experience' },
       { label: 'Skills', href: '#skills' },
+      { label: 'Certificates', href: '#certificates' },
       { label: 'Contact', href: '#contact' },
     ],
     ctaLabel: 'Hire me',
@@ -398,6 +416,60 @@ export const content: PortfolioContent = {
       { name: 'Bootstrap', category: 'UI Framework', variant: 'crimson', iconKey: 'bootstrap' },
       { name: 'Git & GitHub', category: 'Version Control', variant: 'dark', iconKey: 'git' },
       { name: 'Postman', category: 'API Testing', variant: 'dark', iconKey: 'postman' },
+    ],
+  },
+
+  certificates: {
+    eyebrow: 'CERTIFICATIONS',
+    heading: 'Verified credentials & milestones.',
+    subheading:
+      'Browse the interactive certificate deck or pick any credential from the sidebar.',
+    items: [
+      {
+        id: 'hackerrank-swe-intern',
+        title: 'Software Engineer Intern',
+        issuer: 'HackerRank',
+        date: '02 Nov 2026',
+        credentialId: 'A757FDB04FE1',
+        image: '/certificates/hackerrank-software-engineer-intern.png',
+        tag: 'Role Certification',
+      },
+      {
+        id: 'cisco-linux-unhatched',
+        title: 'Linux Unhatched',
+        issuer: 'Cisco Networking Academy · NDG',
+        date: '16 Oct 2026',
+        credentialId: '7a911419-f402-4f08-87f1-e3667c7d6b08',
+        image: '/certificates/cisco-linux-unhatched.jpg',
+        tag: 'Systems & Linux',
+      },
+      {
+        id: 'udemy-python-masterclass',
+        title: 'The Complete Python Masterclass',
+        issuer: 'Udemy',
+        date: '17 Dec 2025',
+        credentialId: 'UC-251647fa-208e-496c-9c4c-c4ee20d54374',
+        image: '/certificates/udemy-python-masterclass.jpg',
+        tag: 'Python · 13 hrs',
+      },
+      {
+        id: 'ibm-generative-ai',
+        title: 'Generative AI in Action',
+        issuer: 'IBM SkillsBuild',
+        date: '17 Aug 2025',
+        verifyUrl:
+          'https://www.credly.com/badges/fbee3794-5bb7-43e4-88e2-35ed29f3c098',
+        image: '/certificates/ibm-generative-ai-in-action.jpg',
+        tag: 'Generative AI',
+      },
+      {
+        id: 'scaler-react-js',
+        title: 'React JS Course — Certificate of Excellence',
+        issuer: 'Scaler Topics',
+        date: '10 Aug 2025',
+        image: '/certificates/scaler-react-js.jpg',
+        tag: 'React · 10 Modules',
+      },
     ],
   },
 

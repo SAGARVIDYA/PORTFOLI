@@ -9,6 +9,7 @@ import { ScrollProgressBeam } from './components/ScrollProgressBeam'
 import { content } from './data/content'
 import { useLenis } from './hooks/useLenis'
 import { AboutSection } from './sections/AboutSection'
+import { CertificatesSection } from './sections/CertificatesSection'
 import { ContactSection } from './sections/ContactSection'
 import { ExperienceSection } from './sections/ExperienceSection'
 import { Footer } from './sections/Footer'
@@ -93,6 +94,7 @@ export function App() {
           <ProjectsSection />
           <ExperienceSection />
           <SkillsSection />
+          <CertificatesSection />
           <ContactSection />
         </motion.main>
         <Footer />

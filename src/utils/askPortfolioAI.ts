@@ -187,6 +187,62 @@ export function askPortfolioAI(rawQuery: string): AIResponse {
     }
   }
 
+  // 4b. Certificates / Credentials
+  if (
+    matchesAny(q, [
+      'certificate',
+      'certification',
+      'credential',
+      'hackerrank',
+      'cisco',
+      'linux',
+      'udemy',
+      'scaler',
+      'credly',
+      'generative ai in action',
+      'ibm skillsbuild',
+      'badge',
+    ])
+  ) {
+    const matchedCert = content.certificates.items.find(
+      (c) =>
+        q.includes(c.title.toLowerCase()) ||
+        q.includes(c.issuer.toLowerCase().split(' ')[0]),
+    )
+
+    if (matchedCert) {
+      return {
+        answer: `**${matchedCert.title}**\n• **Issuer:** ${matchedCert.issuer}\n• **Date:** ${matchedCert.date}${
+          matchedCert.credentialId
+            ? `\n• **Credential ID:** ${matchedCert.credentialId}`
+            : ''
+        }`,
+        followUps: [
+          'Show all certificates',
+          'Tell me about his projects',
+          'Skills & tech stack',
+        ],
+        action: matchedCert.verifyUrl
+          ? { label: 'Verify on Credly', href: matchedCert.verifyUrl, external: true }
+          : { label: 'View Certificates', href: '#certificates' },
+      }
+    }
+
+    const list = content.certificates.items
+      .map((c, idx) => `${idx + 1}. **${c.title}** — ${c.issuer} (${c.date})`)
+      .join('\n')
+
+    return {
+      answer: `${content.hero.fullName} holds **${content.certificates.items.length} verified certificates**:\n\n${list}`,
+      followUps: [
+        'HackerRank Software Engineer Intern',
+        'IBM Generative AI in Action',
+        'Show his projects',
+      ],
+      action: { label: 'Open Certificate Deck', href: '#certificates' },
+    }
+  }
+
   // 5. Skills & Specific Tech Questions
   if (
     matchesAny(q, [
