@@ -1,6 +1,7 @@
 import { MotionConfig, motion } from 'framer-motion'
 import { useCallback, useEffect, useState, type PointerEvent } from 'react'
 import { AmbientBackground } from './components/AmbientBackground'
+import { AskAIDrawer } from './components/AskAIDrawer'
 import { MagicCursor } from './components/MagicCursor'
 import { Navbar } from './components/Navbar'
 import { PageLoader } from './components/PageLoader'
@@ -70,6 +71,7 @@ export function App() {
           <ContactSection />
         </motion.main>
         <Footer />
+        <AskAIDrawer />
       </div>
     </MotionConfig>
   )

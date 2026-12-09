@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Code2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Code2, Terminal, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ProjectCard } from '../components/ProjectCard'
 import { SectionHeader } from '../components/SectionHeader'
 import { content } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import { triggerAskAI } from '../utils/askAIEvent'
 
 export function ProjectsSection() {
   const projects = content.projects.items
@@ -158,6 +159,19 @@ export function ProjectsSection() {
               {content.projects.repoActionLabel}
             </a>
           )}
+
+          {activeProject && (
+            <button
+              type="button"
+              onClick={() =>
+                triggerAskAI(`Tell me about ${activeProject.title}`)
+              }
+              className="glow-card inline-flex items-center gap-2 rounded-full border border-[#d4a23f]/45 bg-[#120408] px-5 py-3 font-mono text-xs font-semibold text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#1d080e]"
+            >
+              <Terminal className="h-3.5 w-3.5" />
+              Ask AI
+            </button>
+          )}
         </div>
       </motion.div>
 
@@ -223,7 +237,7 @@ export function ProjectsSection() {
               </div>
 
               {activeProject.repoUrl && (
-                <div className="mt-7 border-t border-[#d4a23f]/20 pt-5">
+                <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#d4a23f]/20 pt-5">
                   <a
                     href={activeProject.repoUrl}
                     target="_blank"
@@ -233,6 +247,17 @@ export function ProjectsSection() {
                     <Code2 className="h-4 w-4" />
                     View on GitHub
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setModalOpen(false)
+                      triggerAskAI(`Tell me about ${activeProject.title}`)
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#d4a23f]/45 bg-[#1b070d] px-5 py-2.5 font-mono text-xs font-semibold text-[#f3d57a] transition hover:border-[#f3d57a]"
+                  >
+                    <Terminal className="h-3.5 w-3.5" />
+                    Ask AI
+                  </button>
                 </div>
               )}
             </motion.div>
