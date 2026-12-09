@@ -279,8 +279,8 @@ export const content: PortfolioContent = {
   },
 
   projects: {
-    eyebrow: 'SELECTED WORK',
-    heading: 'Projects that hire themselves.',
+    eyebrow: 'SELECTED PROJECTS',
+    heading: 'Crafted & Shipped.',
     subheading:
       'Interactive 3D showcase of full-stack web apps, React workflows, and applied AI builds.',
     primaryActionLabel: 'Open case study',
