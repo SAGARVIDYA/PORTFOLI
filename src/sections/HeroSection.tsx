@@ -134,16 +134,9 @@ export function HeroSection() {
             <span>{content.hero.availabilityBadge}</span>
           </div>
 
-          <p
-            data-hero-fade
-            className="mt-6 font-mono text-xs font-medium tracking-[0.26em] text-[#d4a23f] uppercase"
-          >
-            {content.hero.eyebrow}
-          </p>
-
           <h1
             aria-label={content.hero.fullName}
-            className="font-serif-display mt-3 text-6xl leading-[0.94] font-black tracking-tight sm:text-7xl lg:text-[5.5rem]"
+            className="font-serif-display mt-6 text-6xl leading-[0.94] font-black tracking-tight sm:text-7xl lg:text-[5.5rem]"
           >
             <span className="block whitespace-nowrap text-white">
               {firstChars.map((char, idx) => (

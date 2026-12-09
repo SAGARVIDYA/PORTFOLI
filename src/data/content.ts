@@ -75,7 +75,6 @@ export interface PortfolioContent {
   }
   hero: {
     availabilityBadge: string
-    eyebrow: string
     firstName: string
     lastName: string
     fullName: string
@@ -185,8 +184,7 @@ export const content: PortfolioContent = {
   },
 
   hero: {
-    availabilityBadge: 'Open to internships & full stack roles',
-    eyebrow: 'PORTFOLIO · 2026',
+    availabilityBadge: 'Open to Tech Roles',
     firstName: 'Vidya',
     lastName: 'Sagar',
     fullName: 'S. Vidya Sagar',
@@ -220,7 +218,7 @@ export const content: PortfolioContent = {
       },
       {
         title: 'Chennai · IN',
-        subtitle: 'Open to internships',
+        subtitle: 'Open to Tech Roles',
         tone: 'dark',
       },
     ],
