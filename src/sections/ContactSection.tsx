@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   Briefcase,
@@ -22,6 +23,7 @@ export function ContactSection() {
   const [copied, setCopied] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [needsActivation, setNeedsActivation] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -47,6 +49,16 @@ export function ContactSection() {
     return `mailto:${content.contact.email}?subject=${subject}&body=${body}`
   }
 
+  const buildGmailHref = () => {
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${name.trim() || 'Visitor'}`,
+    )
+    const body = encodeURIComponent(
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`,
+    )
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(content.contact.email)}&su=${subject}&body=${body}`
+  }
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!name.trim() || !email.trim() || !message.trim() || submitting) {
@@ -55,6 +67,7 @@ export function ContactSection() {
 
     setSubmitting(true)
     setErrorMsg(null)
+    setNeedsActivation(false)
 
     const formspreeId = import.meta.env.VITE_FORMSPREE_ID as string | undefined
     const endpoint = formspreeId
@@ -70,7 +83,6 @@ export function ContactSection() {
           _subject: `Portfolio message from ${name.trim()}`,
           _replyto: email.trim(),
           _template: 'table',
-          _captcha: 'false',
         }
 
     try {
@@ -83,14 +95,40 @@ export function ContactSection() {
         body: JSON.stringify(payload),
       })
 
+      const data = (await response.json().catch(() => ({}))) as {
+        success?: boolean | string
+        message?: string
+        ok?: boolean
+      }
+
       if (!response.ok) {
-        throw new Error(`Request failed (${response.status})`)
+        throw new Error(data.message || `Request failed (${response.status})`)
+      }
+
+      // FormSubmit returns HTTP 200 even when success is "false" (e.g. needs activation or localhost)
+      if (!formspreeId && data.success !== true && data.success !== 'true') {
+        const msg = String(data.message ?? '')
+        if (msg.toLowerCase().includes('activat')) {
+          setNeedsActivation(true)
+          setErrorMsg(
+            `FormSubmit sent a one-time activation link to ${content.contact.email}. Check Inbox/Spam and click "Activate Form" once, or use "Send via Gmail" below right now.`,
+          )
+          return
+        }
+        throw new Error(
+          msg ||
+            'Email relay rejected this request. Use "Send via Gmail" below to send immediately.',
+        )
       }
 
       setSubmitted(true)
-    } catch {
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not reach the email relay.'
       setErrorMsg(
-        `Could not send automatically right now. Please click "Open in Email App" below or email ${content.contact.email} directly.`,
+        `${reason} Click "Send via Gmail" or "Open Email App" below to message ${content.contact.email} directly.`,
       )
     } finally {
       setSubmitting(false)
@@ -102,6 +140,7 @@ export function ContactSection() {
     setEmail('')
     setMessage('')
     setErrorMsg(null)
+    setNeedsActivation(false)
     setSubmitted(false)
   }
 
@@ -232,9 +271,16 @@ export function ContactSection() {
                 />
 
                 {errorMsg && (
-                  <p className="rounded-xl border border-[#e11d48]/50 bg-[#2a0712]/90 px-3.5 py-2 text-xs text-rose-100">
-                    {errorMsg}
-                  </p>
+                  <div
+                    className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                      needsActivation
+                        ? 'border-[#f3d57a]/50 bg-[#2a1a05]/90 text-[#fde68a]'
+                        : 'border-[#e11d48]/50 bg-[#2a0712]/90 text-rose-100'
+                    }`}
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{errorMsg}</span>
+                  </div>
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -249,13 +295,22 @@ export function ContactSection() {
                     <ArrowRight className="h-4 w-4" />
                   </button>
 
+                  <a
+                    href={buildGmailHref()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a23f]/50 bg-black/35 px-5 py-3 text-xs font-semibold text-[#f3d57a] transition hover:border-[#f3d57a]"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    Send via Gmail
+                  </a>
+
                   {errorMsg && (
                     <a
                       href={buildMailtoHref()}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a23f]/50 bg-black/35 px-5 py-3 text-xs font-semibold text-[#f3d57a] transition hover:border-[#f3d57a]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-4 py-3 text-xs font-medium text-white transition hover:border-[#f3d57a]"
                     >
-                      <Mail className="h-3.5 w-3.5" />
-                      Open in Email App
+                      Open Email App
                     </a>
                   )}
                 </div>
