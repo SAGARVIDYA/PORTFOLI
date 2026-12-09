@@ -3,30 +3,67 @@ import { ChevronLeft, ChevronRight, Code2, Terminal, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ProjectCard } from '../components/ProjectCard'
 import { SectionHeader } from '../components/SectionHeader'
-import { content } from '../data/content'
+import { content, type ProjectItem } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { triggerAskAI } from '../utils/askAIEvent'
 
 export function ProjectsSection() {
   const projects = content.projects.items
   const prefersReducedMotion = usePrefersReducedMotion()
+
+  // Default centered card is index 0 ("Dream Fitness AI Voice Coach")
   const [activeIndex, setActiveIndex] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
+  const [lightboxProject, setLightboxProject] = useState<ProjectItem | null>(
+    null,
+  )
+  const [lightboxImgError, setLightboxImgError] = useState(false)
+  const [failedModalId, setFailedModalId] = useState<string | null>(null)
   const [isPaused, setIsPaused] = useState(false)
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false)
 
   const total = projects.length
   const activeProject = projects[activeIndex]
+  const modalImgError = Boolean(activeProject) && failedModalId === activeProject.id
 
-  // Gentle auto-advance across the 3D carousel (pauses on hover, modal, or reduced motion)
+  // Gentle auto-advance across the 3D carousel (pauses on hover, modals, audio playback, or reduced motion)
   useEffect(() => {
-    if (prefersReducedMotion || isPaused || modalOpen) {
+    if (
+      prefersReducedMotion ||
+      isPaused ||
+      modalOpen ||
+      lightboxProject !== null ||
+      isAudioPlaying
+    ) {
       return
     }
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total)
-    }, 4800)
+    }, 5600)
     return () => window.clearInterval(timer)
-  }, [isPaused, modalOpen, prefersReducedMotion, total])
+  }, [
+    isAudioPlaying,
+    isPaused,
+    lightboxProject,
+    modalOpen,
+    prefersReducedMotion,
+    total,
+  ])
+
+  // Escape key closes full-screen screenshot lightbox and case study modal
+  useEffect(() => {
+    if (!modalOpen && !lightboxProject) {
+      return
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxProject(null)
+        setModalOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [lightboxProject, modalOpen])
 
   const getPosition = (
     idx: number,
@@ -46,11 +83,20 @@ export function ProjectsSection() {
   }
 
   const handlePrev = () => {
+    setIsAudioPlaying(false)
     setActiveIndex((prev) => (prev - 1 + total) % total)
   }
 
   const handleNext = () => {
+    setIsAudioPlaying(false)
     setActiveIndex((prev) => (prev + 1) % total)
+  }
+
+  const handleSelectIndex = (idx: number) => {
+    if (idx !== activeIndex) {
+      setIsAudioPlaying(false)
+      setActiveIndex(idx)
+    }
   }
 
   const prevIdx = (activeIndex - 1 + total) % total
@@ -99,7 +145,6 @@ export function ProjectsSection() {
         onMouseLeave={() => setIsPaused(false)}
         className="relative mt-14 pb-8"
       >
-        {/* Warm radial spotlight behind active project */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e11d48]/25 blur-[110px]"
@@ -116,7 +161,14 @@ export function ProjectsSection() {
               key={projects[idx].id}
               project={projects[idx]}
               position={getPosition(idx)}
-              onSelect={() => setActiveIndex(idx)}
+              onSelect={() => handleSelectIndex(idx)}
+              onOpenLightbox={(proj) => {
+                setLightboxImgError(false)
+                setLightboxProject(proj)
+              }}
+              onAudioPlayChange={
+                idx === activeIndex ? setIsAudioPlaying : undefined
+              }
             />
           ))}
         </div>
@@ -128,7 +180,7 @@ export function ProjectsSection() {
               key={proj.id}
               type="button"
               aria-label={`Select ${proj.title}`}
-              onClick={() => setActiveIndex(idx)}
+              onClick={() => handleSelectIndex(idx)}
               className={`h-2 rounded-full transition-all ${
                 idx === activeIndex
                   ? 'w-7 bg-gradient-to-r from-[#f3d57a] to-[#e11d48] shadow-[0_0_12px_rgba(243,213,122,0.7)]'
@@ -138,7 +190,7 @@ export function ProjectsSection() {
           ))}
         </div>
 
-        {/* Centered CTA pair */}
+        {/* Centered CTA buttons */}
         <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3.5">
           <button
             type="button"
@@ -175,6 +227,84 @@ export function ProjectsSection() {
         </div>
       </motion.div>
 
+      {/* Full-Screen Screenshot Lightbox */}
+      <AnimatePresence>
+        {lightboxProject && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${lightboxProject.title} full-screen preview`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxProject(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-lg"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              onClick={(event) => event.stopPropagation()}
+              className="card-oxblood glow-active-project relative w-full max-w-5xl overflow-hidden rounded-3xl border border-white/15 p-4 sm:p-6"
+            >
+              <button
+                type="button"
+                aria-label="Close full-screen screenshot"
+                onClick={() => setLightboxProject(null)}
+                className="absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d4a23f]/50 bg-[#14060a]/90 text-[#f3d57a] backdrop-blur-md transition hover:border-[#f3d57a]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              {lightboxProject.image && !lightboxImgError ? (
+                <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0a0406] shadow-[0_0_40px_-10px_rgba(243,213,122,0.35)]">
+                  <img
+                    src={lightboxProject.image}
+                    alt={`${lightboxProject.title} full-screen screenshot`}
+                    onError={() => setLightboxImgError(true)}
+                    style={{ filter: 'brightness(1.1) contrast(1.05)' }}
+                    className="max-h-[75vh] w-full object-contain object-top"
+                  />
+                </div>
+              ) : (
+                <div className="flex min-h-[300px] flex-col justify-between rounded-2xl border border-white/15 bg-gradient-to-br from-[#210912] via-[#13050a] to-[#0a0406] p-8">
+                  <span className="font-mono text-xs text-[#f3d57a]">
+                    {lightboxProject.year}
+                  </span>
+                  <div>
+                    <h3 className="font-serif-display text-3xl font-bold text-white">
+                      {lightboxProject.title}
+                    </h3>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {lightboxProject.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-white/15 bg-black/35 px-3 py-1 font-mono text-xs text-[#f5ece6]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-serif-display text-xl font-bold text-white sm:text-2xl">
+                    {lightboxProject.title}
+                  </h3>
+                  <p className="font-mono text-xs text-[#d4a23f]">
+                    {lightboxProject.category} · {lightboxProject.year} · Press
+                    Esc to close
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Case Study Drawer / Modal */}
       <AnimatePresence>
         {modalOpen && activeProject && (
@@ -201,22 +331,24 @@ export function ProjectsSection() {
                 <X className="h-4 w-4" />
               </button>
 
-              {activeProject.image && (
+              {activeProject.image && !modalImgError && (
                 <motion.div
                   initial={
                     prefersReducedMotion
                       ? false
-                      : { clipPath: 'inset(0 0 100% 0)', scale: 1.12 }
+                      : { clipPath: 'inset(0 0 100% 0)', scale: 1.1 }
                   }
                   animate={{ clipPath: 'inset(0 0 0% 0)', scale: 1 }}
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="mb-5 overflow-hidden rounded-2xl border border-[#d4a23f]/30 bg-[#0a0406]"
+                  className="mb-5 overflow-hidden rounded-2xl border border-white/15 bg-[#0a0406]"
                 >
                   <img
                     src={activeProject.image}
                     alt={`${activeProject.title} screenshot`}
                     loading="lazy"
                     decoding="async"
+                    onError={() => setFailedModalId(activeProject.id)}
+                    style={{ filter: 'brightness(1.1) contrast(1.05)' }}
                     className="h-48 w-full object-cover object-top sm:h-56"
                   />
                 </motion.div>

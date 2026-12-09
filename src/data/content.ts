@@ -9,6 +9,11 @@ export interface NavLink {
   href: string
 }
 
+export interface ProjectAudioSample {
+  label: string
+  src: string
+}
+
 export interface ProjectItem {
   id: string
   title: string
@@ -20,6 +25,9 @@ export interface ProjectItem {
   tags: string[]
   metric: string
   image?: string
+  featured?: boolean
+  audioSample?: string
+  audioSamples?: ProjectAudioSample[]
   liveUrl?: string
   repoUrl?: string
   theme: 'crimson' | 'gold' | 'amber' | 'burgundy'
@@ -301,6 +309,12 @@ export const content: PortfolioContent = {
         tags: ['Indic Parler-TTS', 'Whisper', 'PyTorch', 'React + Vite'],
         metric: 'Bilingual Tamil + English',
         image: '/projects/dream-fitness.jpg',
+        featured: true,
+        audioSample: '/audio/dream-fitness-sample.wav',
+        audioSamples: [
+          { label: 'Tamil TTS', src: '/audio/dream-fitness-sample.wav' },
+          { label: 'English TTS', src: '/audio/dream-fitness-english.wav' },
+        ],
         repoUrl: 'https://github.com/SAGARVIDYA',
         theme: 'gold',
       },
