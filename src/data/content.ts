@@ -344,7 +344,7 @@ export const content: PortfolioContent = {
           { label: 'English TTS', src: '/audio/dream-fitness-english.wav' },
         ],
         liveUrl: 'https://frontend-eta-smoky-30.vercel.app/',
-        repoUrl: 'https://github.com/SAGARVIDYA',
+        repoUrl: 'https://github.com/SAGARVIDYA/dream-fitness-voice-coach',
         theme: 'gold',
       },
       {
@@ -363,7 +363,7 @@ export const content: PortfolioContent = {
         metric: 'MERN CRUD App',
         image: '/projects/notepad.png',
         liveUrl: 'https://thinkboard-2-o01k.onrender.com/',
-        repoUrl: 'https://github.com/SAGARVIDYA',
+        repoUrl: 'https://github.com/SAGARVIDYA/thinkboard',
         theme: 'crimson',
       },
       {
@@ -382,7 +382,7 @@ export const content: PortfolioContent = {
         metric: 'Image Editing UI',
         image: '/projects/facemask-ai.jpg',
         liveUrl: 'https://facemask-ai.vercel.app/',
-        repoUrl: 'https://github.com/SAGARVIDYA',
+        repoUrl: 'https://github.com/SAGARVIDYA/facemask.ai',
         theme: 'amber',
       },
       {
@@ -400,7 +400,7 @@ export const content: PortfolioContent = {
         tags: ['HTML/CSS', 'JavaScript', 'Express', 'SQL'],
         metric: 'Express + SQL',
         image: '/projects/turf-booking.jpg',
-        repoUrl: 'https://github.com/SAGARVIDYA',
+        repoUrl: 'https://github.com/SAGARVIDYA/AADUKALAM',
         theme: 'burgundy',
       },
     ],
