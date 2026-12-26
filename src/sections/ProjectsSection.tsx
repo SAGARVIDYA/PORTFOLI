@@ -1,5 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Code2, Terminal, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Terminal,
+  X,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ProjectCard } from '../components/ProjectCard'
 import { SectionHeader } from '../components/SectionHeader'
@@ -214,6 +221,18 @@ export function ProjectsSection() {
             {content.projects.primaryActionLabel}
           </button>
 
+          {activeProject?.liveUrl && (
+            <a
+              href={activeProject.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="glow-card inline-flex items-center gap-2 rounded-full border border-[#f3d57a]/55 bg-[#1b0b07] px-6 py-3 text-sm font-semibold text-[#f3d57a] transition hover:border-[#f3d57a] hover:bg-[#2a120a]"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+              Live Demo
+            </a>
+          )}
+
           {activeProject?.repoUrl && (
             <a
               href={activeProject.repoUrl}
@@ -403,17 +422,34 @@ export function ProjectsSection() {
                 ))}
               </div>
 
-              {activeProject.repoUrl && (
+              {(activeProject.liveUrl || activeProject.repoUrl) && (
                 <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#d4a23f]/20 pt-5">
-                  <a
-                    href={activeProject.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold"
-                  >
-                    <Code2 className="h-4 w-4" />
-                    View on GitHub
-                  </a>
+                  {activeProject.liveUrl && (
+                    <a
+                      href={activeProject.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold"
+                    >
+                      <ArrowUpRight className="h-4 w-4" />
+                      Live Demo
+                    </a>
+                  )}
+                  {activeProject.repoUrl && (
+                    <a
+                      href={activeProject.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={
+                        activeProject.liveUrl
+                          ? 'inline-flex items-center gap-2 rounded-full border border-[#d4a23f]/45 bg-[#1b070d] px-5 py-2.5 text-xs font-semibold text-[#f5ece6] transition hover:border-[#f3d57a]'
+                          : 'btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold'
+                      }
+                    >
+                      <Code2 className="h-4 w-4" />
+                      {activeProject.liveUrl ? 'Source Code' : 'View on GitHub'}
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
